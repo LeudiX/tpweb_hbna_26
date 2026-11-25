@@ -1,3 +1,3 @@
-from django.test import TestCase
+"""Pruebas de la app noticias."""
 
 # Create your tests here.

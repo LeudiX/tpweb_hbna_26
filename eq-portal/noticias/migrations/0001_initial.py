@@ -15,35 +15,60 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Evento',
+            name="Evento",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('titulo', models.CharField(max_length=200, verbose_name='Título')),
-                ('fecha_evento', models.DateField(verbose_name='Fecha del evento')),
-                ('objetivo', models.TextField(verbose_name='Objetivo')),
-                ('lugar', models.CharField(max_length=150, verbose_name='Lugar')),
-                ('encargado', models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='eventos_encargados', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("titulo", models.CharField(max_length=200, verbose_name="Título")),
+                ("fecha_evento", models.DateField(verbose_name="Fecha del evento")),
+                ("objetivo", models.TextField(verbose_name="Objetivo")),
+                ("lugar", models.CharField(max_length=150, verbose_name="Lugar")),
+                (
+                    "encargado",
+                    models.ForeignKey(
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="eventos_encargados",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Evento',
-                'verbose_name_plural': 'Eventos',
-                'ordering': ['fecha_evento'],
+                "verbose_name": "Evento",
+                "verbose_name_plural": "Eventos",
+                "ordering": ["fecha_evento"],
             },
         ),
         migrations.CreateModel(
-            name='Noticia',
+            name="Noticia",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('titulo', models.CharField(max_length=200, verbose_name='Título')),
-                ('imagen', models.ImageField(upload_to='noticias/', verbose_name='Imagen')),
-                ('contenido', models.TextField(verbose_name='Contenido')),
-                ('fecha', models.DateField(verbose_name='Fecha de publicación')),
-                ('autor', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='noticias_creadas', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                ("titulo", models.CharField(max_length=200, verbose_name="Título")),
+                ("imagen", models.ImageField(upload_to="noticias/", verbose_name="Imagen")),
+                ("contenido", models.TextField(verbose_name="Contenido")),
+                ("fecha", models.DateField(verbose_name="Fecha de publicación")),
+                (
+                    "autor",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="noticias_creadas",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Noticia',
-                'verbose_name_plural': 'Noticias',
-                'ordering': ['-fecha'],
+                "verbose_name": "Noticia",
+                "verbose_name_plural": "Noticias",
+                "ordering": ["-fecha"],
             },
         ),
     ]
