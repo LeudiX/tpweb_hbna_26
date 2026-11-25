@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { schemaEvento } from "../../schemas/contentSchema";
 import { useState, useEffect } from "react";
 
-export default function EventoForm({ onGuardar }) {
+export default function EventoForm({ onGuardar, onCancelar }) {
   const { register, handleSubmit, formState: { errors }, reset } = useForm({
     resolver: zodResolver(schemaEvento),
   });

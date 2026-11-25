@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
+
+import { obtenerNoticias, 
+         crearNoticiaAdmin, 
+         eliminarNoticiaAdmin, 
+         actualizarNoticiaAdmin } 
+from "../../services/noticiaService";
+
 import NoticiaTable from "../../components/tablas/tablasNoticias/NoticiaTable";
-import { obtenerNoticias, crearNoticiaAdmin, eliminarNoticiaAdmin, actualizarNoticiaAdmin } from "../../services/noticiaService";
-// import NoticiaModal from "../../../components/modales/NoticiaModal"; // <-- Lo importarán tus compañeros
+import NoticiaModal from "../../components/modals/NoticiaModal"; 
 
 export default function NoticiasPage() {
   const [noticias, setNoticias] = useState([]);
@@ -70,15 +76,12 @@ export default function NoticiasPage() {
         cargando={cargando} 
       />
 
-      {/* AQUÍ IRÁ EL MODAL DE TUS COMPAÑEROS EN EL FUTURO */}
-      {/* 
       <NoticiaModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         onGuardar={handleGuardar} 
         itemEditando={itemEditando} 
       /> 
-      */}
     </>
   );
 }

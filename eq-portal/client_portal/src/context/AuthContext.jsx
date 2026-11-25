@@ -1,7 +1,6 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../services/apiClient';
-import { set } from 'zod';
 
 // Creamos el objeto contexto para poder enviar el usuario autenticadoy el rol
 const AuthContext = createContext();

@@ -50,7 +50,7 @@ export default function UsuariosPage({ tipo }) {
       setIsModalOpen(false);
       cargarDatos();
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   };
@@ -61,7 +61,7 @@ export default function UsuariosPage({ tipo }) {
       if (esEditor) await eliminarEditor(ci);
       else await eliminarAdministrador(ci);
       cargarDatos();
-    } catch (error) {
+    } catch {
       alert("No se pudo eliminar.");
     }
   };

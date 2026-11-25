@@ -11,23 +11,6 @@ import ScrollApple from "../../components/ScrollApple/ScrollApple";
 import Extension from "../../components/Extensión/Extension";
 import { obtenerNoticias } from "../../services/noticiaService";
 
-const estadisticas = [
-  { numero: "+2,400", texto: "Ingenieros y Especialistas Graduados" },
-  { numero: "14", texto: "Laboratorios y Cátedras de I+D" },
-  { numero: "JAN", texto: "Acreditación de Excelencia Académica" },
-  { numero: "38+", texto: "Premios Nacionales en Software e Innovación" },
-];
-
-// Datos para la tarjeta principal de los Mellas
-const datosCaimanesPremio = {
-  imagen: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80",
-  altImagen: "Afición Caimán en el estadio",
-  textoBadge: "Campeones Juegos Deportivos Mella 2023-2024",
-  titulo: "Caimanes: Pasión por la Competencia y la Hermandad",
-  descripcion: "Desde las noches sin dormir en las Game Jams diseñando mundos en 3D hasta las gradas repletas con camisetas verdes en los campeonatos de la UCI, la FTI se define por su energía creadora, su identidad colectiva y su orgullo deportivo.",
-  infoEsports: "Gaming Arena: La facultad cuenta con escuadras oficiales de Dota 2, Valorant, CS2 y fighting games que compiten en ligas universitarias nacionales con transmisión en vivo."
-};
-
 // El ícono de la flecha
 function IconoFlecha() {
   return (
@@ -61,7 +44,7 @@ export default function Home() {
         setNoticias(datos.noticias);
         setHaySiguiente(datos.haySiguiente);
         setHayAnterior(datos.hayAnterior);
-      } catch (err) {
+      } catch {
         setError("No se pudieron cargar las noticias, intenta de nuevo más tarde.");
       } finally {
         // El bloque finally se ejecuta siempre (haya éxito o error)

@@ -42,10 +42,9 @@ export const obtenerNoticias = async (page = 1) => {
       hayAnterior: datos.previous !== null && datos.previous !== undefined,
     };
     
+  // Lanza un error automáticamente si el servidor responde con 404, 500, etc.
   } catch (error) {
-    // Lanza un error automáticamente si el servidor responde con 404, 500, etc.
-    console.error("Error en noticiaService:", error);
-    throw new Error("Error al conectar con el servidor de noticias");
+      throw new Error("Error al conectar con el servidor", { cause: error });
   }
 };
 

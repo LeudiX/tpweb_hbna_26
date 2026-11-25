@@ -15,14 +15,12 @@ import Logo from "../../components/logo/Logo";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faChartPie, faUsers, faNewspaper, faCalendarAlt, 
-  faGlobe, faSignOutAlt, faChevronDown, faChevronUp 
+  faChevronDown, faChevronUp 
 } from '@fortawesome/free-solid-svg-icons';
 
-export default function Sidebar({vistaActual, setVistaActual}) {
+export default function Sidebar() {
   const { user, logout } = useAuth();
-  const [openUsers, setOpenUsers] = useState(false);
   const navigate = useNavigate();
-  const [openInstitucional, setOpenInstitucional] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
 
   return (

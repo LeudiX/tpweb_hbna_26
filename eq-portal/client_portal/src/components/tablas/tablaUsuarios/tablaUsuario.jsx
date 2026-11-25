@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function UsuariosTable({ usuarios, vistaActual, onEliminar, currentUsername, cargando, onEditar }) {
+export default function UsuariosTable({ usuarios, vistaActual, onEliminar, cargando, onEditar }) {
   const [search, setSearch] = useState("");
 
   // Filtrado interno

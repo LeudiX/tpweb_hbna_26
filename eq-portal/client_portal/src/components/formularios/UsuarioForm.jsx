@@ -5,10 +5,8 @@ import { useState, useEffect } from "react";
 
 import PasswordInput from "../../pages/auth/PasswordInput"; 
 
-export default function UsuarioForm({ vistaActual, onGuardar }) {
+export default function UsuarioForm({ vistaActual, itemEditando, onGuardar }) {
   const esEditor = vistaActual === 'editores';
-
-  const [itemEditando, setItemEditando] = useState(null);
 
   // Configuramos React Hook Form
   const {

@@ -1,4 +1,3 @@
-import React from 'react';
 import "./esfera.css";
 
 // Definimos los ejes disponibles

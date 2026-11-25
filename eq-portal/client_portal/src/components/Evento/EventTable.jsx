@@ -1,6 +1,4 @@
-import React from 'react';
 import DataTable from 'react-data-table-component';
-import Event from './Event';
 import './event-table.css';
 
 // Columnas de la tabla
