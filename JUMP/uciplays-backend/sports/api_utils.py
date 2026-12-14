@@ -38,6 +38,10 @@ def parse_json_body(request):
     return (body if isinstance(body, dict) else {}), True
 
 
+def error_from_body(ok):
+    return None if ok else json_error("JSON inválido", 400)
+
+
 def parse_int(value, default=None):
     if value is None:
         return default

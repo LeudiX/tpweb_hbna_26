@@ -1,0 +1,120 @@
+/* ==========================================================================
+   fondos.css — Suelo de las páginas públicas de JUMP.
+
+   Cada sección pinta su cancha sobre una duela de madera muy suave:
+     Inicio → baloncesto · Cartelera → fútbol
+     Ranking → pista de atletismo (6 carriles, uno por facultad, con la
+               meta en lima) · Estadísticas → campo de béisbol
+   - base.html carga esta hoja solo en las páginas públicas y pone en <body>
+     la clase pagina-<nombre>; el panel de administración no cambia.
+   - Es decorativo: una capa fija detrás del contenido (la cancha se queda
+     quieta al desplazarse, como un suelo), sin animación ni eventos. Se
+     oculta al imprimir y en el modo de alto contraste.
+   - Los dibujos van incrustados como SVG para no depender del tipo MIME con
+     el que se sirvan los .svg.
+   - Para quitarlo basta con borrar la línea de fondos.css en base.html.
+   ========================================================================== */
+
+body.pagina-index,
+body.pagina-cartelera,
+body.pagina-ranking,
+body.pagina-estadisticas {
+    --fondo-duela: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22192%22 viewBox=%220 0 640 192%22%3E%3Crect x=%220%22 y=%220%22 width=%22150%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Crect x=%22150%22 y=%220%22 width=%22260%22 height=%2232%22 fill=%22%23F3EFE8%22/%3E%3Crect x=%22410%22 y=%220%22 width=%22230%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Cpath d=%22M150 3V29%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M410 3V29%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 31.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 11C160 9 320 14 640 11%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3Crect x=%220%22 y=%2232%22 width=%2260%22 height=%2232%22 fill=%22%23F6F3EE%22/%3E%3Crect x=%2260%22 y=%2232%22 width=%22270%22 height=%2232%22 fill=%22%23F4F0EA%22/%3E%3Crect x=%22330%22 y=%2232%22 width=%22230%22 height=%2232%22 fill=%22%23F3EFE8%22/%3E%3Crect x=%22560%22 y=%2232%22 width=%2280%22 height=%2232%22 fill=%22%23F6F3EE%22/%3E%3Cpath d=%22M60 35V61%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M330 35V61%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M560 35V61%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 63.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 43C160 41 320 46 640 43%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3Crect x=%220%22 y=%2264%22 width=%22240%22 height=%2232%22 fill=%22%23F3EFE8%22/%3E%3Crect x=%22240%22 y=%2264%22 width=%22260%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Crect x=%22500%22 y=%2264%22 width=%22140%22 height=%2232%22 fill=%22%23F3EFE8%22/%3E%3Cpath d=%22M240 67V93%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M500 67V93%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 95.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 75C160 73 320 78 640 75%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3Crect x=%220%22 y=%2296%22 width=%22110%22 height=%2232%22 fill=%22%23F4F0EA%22/%3E%3Crect x=%22110%22 y=%2296%22 width=%22270%22 height=%2232%22 fill=%22%23F6F3EE%22/%3E%3Crect x=%22380%22 y=%2296%22 width=%22260%22 height=%2232%22 fill=%22%23F4F0EA%22/%3E%3Cpath d=%22M110 99V125%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M380 99V125%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 127.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 107C160 105 320 110 640 107%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3Crect x=%220%22 y=%22128%22 width=%22280%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Crect x=%22280%22 y=%22128%22 width=%22320%22 height=%2232%22 fill=%22%23F4F0EA%22/%3E%3Crect x=%22600%22 y=%22128%22 width=%2240%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Cpath d=%22M280 131V157%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M600 131V157%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 159.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 139C160 137 320 142 640 139%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3Crect x=%220%22 y=%22160%22 width=%2220%22 height=%2232%22 fill=%22%23F6F3EE%22/%3E%3Crect x=%2220%22 y=%22160%22 width=%22180%22 height=%2232%22 fill=%22%23F3EFE8%22/%3E%3Crect x=%22200%22 y=%22160%22 width=%22270%22 height=%2232%22 fill=%22%23F5F2EC%22/%3E%3Crect x=%22470%22 y=%22160%22 width=%22170%22 height=%2232%22 fill=%22%23F6F3EE%22/%3E%3Cpath d=%22M20 163V189%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M200 163V189%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M470 163V189%22 stroke=%22%236E5028%22 stroke-opacity=%22.055%22/%3E%3Cpath d=%22M0 191.5H640%22 stroke=%22%236E5028%22 stroke-opacity=%22.045%22/%3E%3Cpath d=%22M0 171C160 169 320 174 640 171%22 fill=%22none%22 stroke=%22%238A6A3A%22 stroke-opacity=%22.022%22/%3E%3C/svg%3E");
+    --fondo-posicion: center;
+}
+
+body.pagina-index {
+    --fondo-cancha: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22%23121281%22%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%22134.4%22 fill-opacity=%22.04%22/%3E%3Crect x=%22-325.4%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22 fill-opacity=%22.045%22/%3E%3Cpath d=%22M-325.4 107.2H-102.1A504 504 0 0 1 -102.1 1092.8H-325.4Z%22 fill-opacity=%22.02%22/%3E%3Crect x=%221332.3%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22 fill-opacity=%22.045%22/%3E%3Cpath d=%22M1765.4 107.2H1542.1A504 504 0 0 0 1542.1 1092.8H1765.4Z%22 fill-opacity=%22.02%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.13%22 stroke-width=%222.5%22%3E%3Crect x=%22-325.4%22 y=%2240%22 width=%222090.8%22 height=%221120%22/%3E%3Cpath d=%22M720 40V1160%22/%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%22134.4%22/%3E%3Crect x=%22-325.4%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22/%3E%3Cpath d=%22M107.7 465.6A134.4 134.4 0 0 1 107.7 734.4%22/%3E%3Cpath stroke-dasharray=%2222.4 18.7%22 d=%22M107.7 465.6A134.4 134.4 0 0 0 107.7 734.4%22/%3E%3Cpath d=%22M-325.4 107.2H-102.1A504 504 0 0 1 -102.1 1092.8H-325.4%22/%3E%3Cpath d=%22M-207.8 506.7A93.3 93.3 0 0 1 -207.8 693.3%22/%3E%3Cpath d=%22M-235.8 532.8V667.2%22/%3E%3Ccircle cx=%22-207.8%22 cy=%22600%22 r=%2216.8%22/%3E%3Crect x=%221332.3%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22/%3E%3Cpath d=%22M1332.3 465.6A134.4 134.4 0 0 0 1332.3 734.4%22/%3E%3Cpath stroke-dasharray=%2222.4 18.7%22 d=%22M1332.3 465.6A134.4 134.4 0 0 1 1332.3 734.4%22/%3E%3Cpath d=%22M1765.4 107.2H1542.1A504 504 0 0 0 1542.1 1092.8H1765.4%22/%3E%3Cpath d=%22M1647.8 506.7A93.3 93.3 0 0 0 1647.8 693.3%22/%3E%3Cpath d=%22M1675.8 532.8V667.2%22/%3E%3Ccircle cx=%221647.8%22 cy=%22600%22 r=%2216.8%22/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.pagina-cartelera {
+    --fondo-cancha: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22%23121281%22%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%22118.5%22 fill-opacity=%22.03%22/%3E%3Crect x=%2240.1%22 y=%22338.9%22 width=%22213.7%22 height=%22522.1%22 fill-opacity=%22.03%22/%3E%3Crect x=%221186.2%22 y=%22338.9%22 width=%22213.7%22 height=%22522.1%22 fill-opacity=%22.03%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.12%22 stroke-width=%222.5%22%3E%3Crect x=%2240.1%22 y=%22159.7%22 width=%221359.8%22 height=%22880.6%22/%3E%3Cpath d=%22M720 159.7V1040.3%22/%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%22118.5%22/%3E%3Crect x=%2240.1%22 y=%22338.9%22 width=%22213.7%22 height=%22522.1%22/%3E%3Crect x=%2240.1%22 y=%22481.4%22 width=%2271.2%22 height=%22237.2%22/%3E%3Cpath d=%22M253.8 505.3A118.5 118.5 0 0 1 253.8 694.7%22/%3E%3Crect x=%2214.2%22 y=%22552.6%22 width=%2225.9%22 height=%2294.8%22/%3E%3Cpath d=%22M40.1 172.7A12.9 12.9 0 0 0 53.1 159.7%22/%3E%3Cpath d=%22M40.1 1027.3A12.9 12.9 0 0 1 53.1 1040.3%22/%3E%3Crect x=%221186.2%22 y=%22338.9%22 width=%22213.7%22 height=%22522.1%22/%3E%3Crect x=%221328.7%22 y=%22481.4%22 width=%2271.2%22 height=%22237.2%22/%3E%3Cpath d=%22M1186.2 505.3A118.5 118.5 0 0 0 1186.2 694.7%22/%3E%3Crect x=%221399.9%22 y=%22552.6%22 width=%2225.9%22 height=%2294.8%22/%3E%3Cpath d=%22M1399.9 172.7A12.9 12.9 0 0 1 1386.9 159.7%22/%3E%3Cpath d=%22M1399.9 1027.3A12.9 12.9 0 0 0 1386.9 1040.3%22/%3E%3C/g%3E%3Cg fill=%22%23121281%22 fill-opacity=%22.16%22%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%224%22/%3E%3Ccircle cx=%22182.6%22 cy=%22600%22 r=%224%22/%3E%3Ccircle cx=%221257.4%22 cy=%22600%22 r=%224%22/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.pagina-ranking {
+    --fondo-cancha: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23121281%22 fill-opacity=%22.03%22 d=%22M398.5 221.3H1041.5A378.7 378.7 0 0 1 1041.5 978.7H398.5A378.7 378.7 0 0 1 398.5 221.3Z M398.5 321.9H1041.5A278.1 278.1 0 0 1 1041.5 878.1H398.5A278.1 278.1 0 0 1 398.5 321.9Z%22/%3E%3Cg fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.11%22 stroke-width=%221.8%22%3E%3Cpath d=%22M398.5 321.9H1041.5A278.1 278.1 0 0 1 1041.5 878.1H398.5A278.1 278.1 0 0 1 398.5 321.9Z%22/%3E%3Cpath d=%22M398.5 305.1H1041.5A294.9 294.9 0 0 1 1041.5 894.9H398.5A294.9 294.9 0 0 1 398.5 305.1Z%22/%3E%3Cpath d=%22M398.5 288.3H1041.5A311.7 311.7 0 0 1 1041.5 911.7H398.5A311.7 311.7 0 0 1 398.5 288.3Z%22/%3E%3Cpath d=%22M398.5 271.6H1041.5A328.4 328.4 0 0 1 1041.5 928.4H398.5A328.4 328.4 0 0 1 398.5 271.6Z%22/%3E%3Cpath d=%22M398.5 254.8H1041.5A345.2 345.2 0 0 1 1041.5 945.2H398.5A345.2 345.2 0 0 1 398.5 254.8Z%22/%3E%3Cpath d=%22M398.5 238H1041.5A362 362 0 0 1 1041.5 962H398.5A362 362 0 0 1 398.5 238Z%22/%3E%3Cpath d=%22M398.5 221.3H1041.5A378.7 378.7 0 0 1 1041.5 978.7H398.5A378.7 378.7 0 0 1 398.5 221.3Z%22/%3E%3Cpath d=%22M429 321.9V305.1%22/%3E%3Cpath d=%22M454.9 305.1V288.3%22/%3E%3Cpath d=%22M480.8 288.3V271.6%22/%3E%3Cpath d=%22M506.7 271.6V254.8%22/%3E%3Cpath d=%22M532.6 254.8V238%22/%3E%3Cpath d=%22M558.5 238V221.3%22/%3E%3C/g%3E%3Crect x=%221319.7%22 y=%22597%22 width=%22100.6%22 height=%226%22 fill=%22%23C9F765%22/%3E%3Cpath d=%22M1319.7 597H1420.2M1319.7 603H1420.2%22 fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.22%22 stroke-width=%221%22/%3E%3Cg fill=%22%23121281%22 fill-opacity=%22.36%22%3E%3Cpath d=%22M1327.6 577.5H1329.5Q1329.6 577.5 1329.7 577.5Q1329.7 577.6 1329.7 577.7V588.3Q1329.7 588.4 1329.7 588.5Q1329.6 588.5 1329.5 588.5H1327.7Q1327.6 588.5 1327.5 588.5Q1327.5 588.4 1327.5 588.3V579.7Q1327.5 579.6 1327.4 579.6L1326.2 579.8H1326.2Q1326 579.8 1326 579.6L1325.9 578.3Q1325.9 578.1 1326.1 578L1327.4 577.5Q1327.5 577.5 1327.6 577.5Z%22/%3E%3Cpath d=%22M1344.5 586.6H1347.8Q1347.9 586.6 1347.9 586.7Q1348 586.7 1348 586.8V588.3Q1348 588.4 1347.9 588.5Q1347.9 588.5 1347.8 588.5H1342Q1341.9 588.5 1341.8 588.5Q1341.8 588.4 1341.8 588.3V586.7Q1341.8 586.6 1341.8 586.5Q1342.5 585.7 1342.7 585.4Q1344.1 583.6 1344.7 582.7Q1345.6 581.3 1345.6 580.4Q1345.6 579.8 1345.3 579.5Q1345.1 579.3 1344.8 579.3Q1344.4 579.3 1344.2 579.5Q1344 579.8 1344 580.3V580.9Q1344 581 1343.9 581.1Q1343.9 581.1 1343.8 581.1H1341.9Q1341.8 581.1 1341.8 581.1Q1341.7 581 1341.7 580.9V580.2Q1341.8 578.9 1342.7 578.1Q1343.5 577.3 1344.9 577.3Q1346.2 577.3 1347 578.2Q1347.8 579 1347.8 580.4Q1347.8 581.2 1347.6 582Q1347.3 582.7 1346.7 583.6Q1346.3 584.2 1345.2 585.6L1344.5 586.5Q1344.4 586.6 1344.4 586.6Q1344.5 586.6 1344.5 586.6Z%22/%3E%3Cpath d=%22M1364.5 585Q1364.5 585.7 1364.4 586.2Q1364.3 587.3 1363.6 588Q1362.8 588.7 1361.6 588.7Q1360.2 588.7 1359.4 588Q1358.6 587.3 1358.5 586.1Q1358.5 585.7 1358.5 585.2Q1358.5 585 1358.7 585H1360.5Q1360.7 585 1360.7 585.2Q1360.7 585.6 1360.8 585.9Q1360.8 586.3 1361 586.5Q1361.2 586.7 1361.6 586.7Q1361.9 586.7 1362.1 586.5Q1362.3 586.3 1362.3 585.9Q1362.4 585.4 1362.4 584.8Q1362.4 584 1362.3 583.6Q1362.2 583.3 1362 583.1Q1361.9 582.9 1361.6 582.9Q1361.3 582.9 1361.1 583.1Q1361 583.1 1360.9 583.1Q1360.9 583.1 1360.8 583L1359.9 582.1Q1359.8 582 1359.8 581.9Q1359.8 581.9 1359.8 581.8L1361.8 579.5Q1361.8 579.4 1361.8 579.4Q1361.8 579.4 1361.7 579.4H1358.9Q1358.8 579.4 1358.7 579.3Q1358.7 579.3 1358.7 579.2V577.7Q1358.7 577.6 1358.7 577.5Q1358.8 577.5 1358.9 577.5H1364.3Q1364.4 577.5 1364.4 577.5Q1364.5 577.6 1364.5 577.7V579.2Q1364.5 579.4 1364.4 579.5L1362.6 581.7Q1362.6 581.7 1362.6 581.8Q1362.6 581.8 1362.7 581.8Q1363.4 581.9 1363.8 582.4Q1364.3 583 1364.4 583.9Q1364.5 584.5 1364.5 585Z%22/%3E%3Cpath d=%22M1381.9 583.9V585.5Q1381.9 585.6 1381.9 585.7Q1381.8 585.7 1381.7 585.7H1381.3Q1381.2 585.7 1381.2 585.8V588.3Q1381.2 588.4 1381.1 588.5Q1381.1 588.5 1381 588.5H1379.1Q1379.1 588.5 1379 588.5Q1378.9 588.4 1378.9 588.3V585.8Q1378.9 585.7 1378.9 585.7H1374.9Q1374.8 585.7 1374.8 585.7Q1374.7 585.6 1374.7 585.5V584.2Q1374.7 584.1 1374.8 584L1376.9 577.6Q1376.9 577.5 1377.1 577.5H1379.1Q1379.2 577.5 1379.2 577.5Q1379.3 577.6 1379.2 577.7L1377.3 583.6Q1377.3 583.7 1377.4 583.7H1378.9Q1378.9 583.7 1378.9 583.6V582Q1378.9 581.9 1379 581.9Q1379.1 581.8 1379.1 581.8H1381Q1381.1 581.8 1381.1 581.9Q1381.2 581.9 1381.2 582V583.6Q1381.2 583.7 1381.3 583.7H1381.7Q1381.8 583.7 1381.9 583.8Q1381.9 583.8 1381.9 583.9Z%22/%3E%3Cpath d=%22M1398.2 585.1Q1398.2 585.6 1398.2 586.1Q1398.1 587.3 1397.3 588Q1396.5 588.7 1395.1 588.7Q1393.9 588.7 1393.1 588Q1392.3 587.4 1392.2 586.1L1392.1 585.7Q1392.1 585.5 1392.3 585.5H1394.2Q1394.4 585.5 1394.4 585.7Q1394.4 585.8 1394.4 586Q1394.5 586.7 1395.1 586.7Q1395.5 586.7 1395.7 586.5Q1395.9 586.3 1395.9 585.9Q1396 585.5 1396 585.1Q1396 584.7 1395.9 584.3Q1395.8 583.9 1395.6 583.7Q1395.4 583.5 1395.1 583.5Q1394.5 583.5 1394.4 584.1Q1394.3 584.2 1394.2 584.2H1392.3Q1392.2 584.2 1392.2 584.2Q1392.1 584.1 1392.1 584.1V577.7Q1392.1 577.6 1392.2 577.5Q1392.2 577.5 1392.3 577.5H1397.9Q1398 577.5 1398 577.5Q1398.1 577.6 1398.1 577.7V579.2Q1398.1 579.3 1398 579.3Q1398 579.4 1397.9 579.4H1394.4Q1394.3 579.4 1394.3 579.5V582.1Q1394.3 582.2 1394.4 582.2Q1394.4 582.2 1394.4 582.1Q1394.7 581.9 1395.1 581.7Q1395.4 581.6 1395.8 581.6Q1396.9 581.6 1397.5 582.3Q1398.1 582.9 1398.1 584.1Q1398.2 584.7 1398.2 585.1Z%22/%3E%3Cpath d=%22M1415 585.1Q1415 585.4 1414.9 586Q1414.9 587.3 1414.1 588Q1413.3 588.7 1411.9 588.7Q1410.7 588.7 1409.9 588Q1409.1 587.4 1409 586.1Q1408.9 585.8 1408.9 585.3L1408.9 580.2Q1408.9 578.9 1409.7 578.1Q1410.5 577.3 1411.9 577.3Q1413.2 577.3 1414 578.1Q1414.8 578.9 1414.8 580.2V580.6Q1414.8 580.7 1414.8 580.8Q1414.7 580.8 1414.6 580.8H1412.8Q1412.7 580.8 1412.6 580.8Q1412.6 580.7 1412.6 580.6V580.3Q1412.6 579.9 1412.4 579.6Q1412.2 579.3 1411.9 579.3Q1411.6 579.3 1411.3 579.6Q1411.1 579.9 1411.1 580.3V581.9Q1411.1 581.9 1411.1 581.9Q1411.2 582 1411.2 581.9Q1411.7 581.5 1412.4 581.5Q1413.5 581.5 1414.2 582.2Q1414.8 582.9 1414.9 584.2Q1415 584.5 1415 585.1ZM1412.7 584.9Q1412.7 584.5 1412.6 583.9Q1412.6 583.6 1412.4 583.4Q1412.2 583.2 1411.9 583.2Q1411.6 583.2 1411.4 583.4Q1411.2 583.6 1411.2 584Q1411.1 584.6 1411.1 584.9Q1411.1 585.3 1411.2 585.9Q1411.2 586.3 1411.4 586.5Q1411.6 586.8 1411.9 586.8Q1412.2 586.8 1412.4 586.5Q1412.6 586.3 1412.7 585.9Q1412.7 585.1 1412.7 584.9Z%22/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.pagina-estadisticas {
+    --fondo-cancha: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23121281%22 fill-opacity=%22.035%22 d=%22M720 1150L389.5 819.5A348 348 0 0 1 1050.5 819.5Z M720 1139.2L936 917.2L720 701.3L504 917.2Z%22/%3E%3Cg fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.13%22 stroke-width=%222.5%22%3E%3Cpath d=%22M-880 -450L720 1150L2320 -450%22/%3E%3Cpath d=%22M952.8 917.2L720 684.5L487.2 917.2%22/%3E%3Cpath d=%22M389.5 819.5A348 348 0 0 1 1050.5 819.5%22/%3E%3Ccircle cx=%22720%22 cy=%22928.7%22 r=%2232.9%22/%3E%3Ccircle cx=%22720%22 cy=%221150%22 r=%2247.5%22/%3E%3Cpath d=%22M-86.1 343.9A1140 1140 0 0 1 1526.1 343.9%22/%3E%3C/g%3E%3Cg fill=%22%23121281%22 fill-opacity=%22.18%22%3E%3Crect x=%22946.8%22 y=%22911.2%22 width=%2212%22 height=%2212%22 transform=%22rotate%2845 952.8 917.2%29%22/%3E%3Crect x=%22714%22 y=%22678.5%22 width=%2212%22 height=%2212%22 transform=%22rotate%2845 720 684.5%29%22/%3E%3Crect x=%22481.2%22 y=%22911.2%22 width=%2212%22 height=%2212%22 transform=%22rotate%2845 487.2 917.2%29%22/%3E%3Cpath d=%22M713 1143H727V1150L720 1157L713 1150Z%22/%3E%3C/g%3E%3C/svg%3E");
+    /* El home queda abajo: la cancha se ancla al borde inferior. */
+    --fondo-posicion: center bottom;
+}
+
+body.pagina-index::before,
+body.pagina-cartelera::before,
+body.pagina-ranking::before,
+body.pagina-estadisticas::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--papel, #F6F4F0);
+    background-image: var(--fondo-cancha), var(--fondo-duela);
+    background-repeat: no-repeat, repeat;
+    background-position: var(--fondo-posicion), 0 0;
+    background-size: cover, 640px 192px;
+}
+
+/* Intensidad del fondo: todas las canchas públicas se ven al 50 %.
+
+   Inicio: las piezas se asientan sobre la madera. las tarjetas pasan a un blanco algo más cálido,
+   con borde azul suave y una base fina sin difuminar; y las fechas laterales
+   quedan opacas (solo se atenúa su contenido) para que no se vea la cancha
+   a través de ellas. */
+
+body.pagina-index::before,
+body.pagina-cartelera::before,
+body.pagina-ranking::before,
+body.pagina-estadisticas::before {
+    opacity: 0.5;
+}
+
+body.pagina-index :is(.main-event, .mini-ranking, .tarjeta-evento, .main__resumen-lista) {
+    border-color: rgb(18 18 129 / 14%);
+    background-color: #FFFEFB;
+    box-shadow: 0 2px 0 rgb(18 18 129 / 7%);
+}
+
+body.pagina-index .main__fecha-enlace:not([aria-current="date"]),
+body.pagina-index .main__item-dia:has(.main__fecha-enlace:not([aria-current="date"]):is(:hover, :focus-visible)) .main__fecha-enlace[aria-current="date"] {
+    opacity: 1;
+}
+
+body.pagina-index .main__fecha > * {
+    transition: opacity 220ms ease;
+}
+
+body.pagina-index .main__fecha-enlace:not([aria-current="date"]) .main__fecha > *,
+body.pagina-index .main__item-dia:has(.main__fecha-enlace:not([aria-current="date"]):is(:hover, :focus-visible)) .main__fecha-enlace[aria-current="date"] .main__fecha > * {
+    opacity: 0.5;
+}
+
+body.pagina-index .main__fecha-enlace:not([aria-current="date"]):is(:hover, :focus-visible) .main__fecha > * {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.pagina-index .main__fecha > * {
+        transition: none;
+    }
+}
+
+@media print {
+    body.pagina-index::before,
+    body.pagina-cartelera::before,
+    body.pagina-ranking::before,
+    body.pagina-estadisticas::before {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    body.pagina-index::before,
+    body.pagina-cartelera::before,
+    body.pagina-ranking::before,
+    body.pagina-estadisticas::before {
+        display: none;
+    }
+}

@@ -1,0 +1,53 @@
+{% extends "sports/base.html" %}
+
+{% block recursos %}
+    <link rel="stylesheet" href="/jump/frontend/css/inicio.css">
+    <link rel="stylesheet" href="/jump/frontend/css/ranking.css">
+    <script src="/jump/scripts/js/formulario.js" defer></script>
+{% endblock %}
+
+{% block titulo %}Ranking - JUMP{% endblock %}
+
+{% block contenido %}
+    <!-- CONTENIDO PRINCIPAL: RANKING -->
+    <main class="main">
+        <div class="ranking">
+            <h1 class="ranking__titulo">Ranking General</h1>
+            
+            <div class="ranking__tabla-contenedor">
+                <table class="ranking__tabla" aria-label="Medallero y puntuación oficial por facultad">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="text-left">Facultad</th>
+                            <th>Oro</th>
+                            <th>Plata</th>
+                            <th>Bronce</th>
+                            <th>4to</th>
+                            <th>5to</th>
+                            <th>Pts. Eventos</th>
+                            <th>Pts. Sanciones</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-table-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Leyenda basada en las reglas del negocio de puntuación -->
+            <div class="ranking__leyenda">
+                <strong>Sistema de puntuación oficial:</strong> Oro (31 pts) • Plata (15 pts) • Bronce (7 pts) • 4to lugar (2 pts) • 5to lugar (1 pt).
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/jump/frontend/js/api-client.js" defer></script>
+    <script src="/jump/frontend/js/auth.api.js" defer></script>
+    <script src="/jump/frontend/js/admin-login.js" defer></script>
+    <script src="/jump/frontend/js/ranking.api.js" defer></script>
+    <script src="/jump/frontend/js/facultades.api.js" defer></script>
+    <script src="/jump/frontend/js/ranking.controller.js" defer></script>
+    <script src="/jump/frontend/js/ranking.interaccion.js" defer></script>
+{% endblock %}

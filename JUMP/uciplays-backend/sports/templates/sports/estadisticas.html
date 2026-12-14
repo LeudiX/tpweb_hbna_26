@@ -1,0 +1,125 @@
+{% extends "sports/base.html" %}
+
+{% block recursos %}
+    <link rel="stylesheet" href="/jump/frontend/css/inicio.css">
+    <link rel="stylesheet" href="/jump/frontend/css/estadisticas.css">
+    <script src="/jump/scripts/js/formulario.js" defer></script>
+{% endblock %}
+
+{% block bibliotecas %}
+    <!-- Librería Chart.js para dibujar los gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block titulo %}Estadísticas - JUMP{% endblock %}
+
+{% block contenido %}
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main">
+        <div class="estadisticas-contenedor">
+            <h1 class="estadisticas__titulo">Análisis de Rendimiento</h1>
+            
+            <!-- PANEL DE FILTROS (RF 29): el deporte cambia toda la página; la facultad
+                 destacada se marca en la carrera, el mapa y las sanciones -->
+            <div class="estadisticas__filtros">
+                <div class="estadisticas__filtro-grupo">
+                    <label for="filtro-deporte">Filtrar por deporte</label>
+                    <select id="filtro-deporte" class="estadisticas__select"></select>
+                </div>
+                <div class="estadisticas__filtro-grupo">
+                    <label for="filtro-facultad">Destacar facultad</label>
+                    <select id="filtro-facultad" class="estadisticas__select"></select>
+                </div>
+            </div>
+
+            <!-- TARJETAS DE RESUMEN -->
+            <div class="estadisticas__resumen">
+                <div class="estadisticas__card">
+                    <h3>Encuentros jugados</h3>
+                    <div class="estadisticas__valor" id="card-jugados">—</div>
+                </div>
+                <div class="estadisticas__card">
+                    <h3>Facultad más sancionada</h3>
+                    <div class="estadisticas__valor" id="card-sancionada">—</div>
+                </div>
+                <div class="estadisticas__card">
+                    <h3>Mayor participación</h3>
+                    <div class="estadisticas__valor" id="card-participacion">—</div>
+                </div>
+            </div>
+
+            <!-- BLOQUES DE LA TEMPORADA (RF 28). Si los filtros no dejan datos en un
+                 bloque, se ve su aviso en lugar del contenido. -->
+            <div class="estadisticas__graficos">
+
+                <!-- 1. La carrera por el título -->
+                <section class="estadisticas__grafico-caja estadisticas__grafico-caja--full" aria-labelledby="titulo-carrera">
+                    <div class="estadisticas__grafico-cabecera">
+                        <h2 class="estadisticas__grafico-titulo" id="titulo-carrera">La carrera por el título</h2>
+                        <p class="estadisticas__grafico-nota" id="nota-carrera">Puntos acumulados tras cada jornada, ya con las sanciones descontadas</p>
+                    </div>
+                    <div class="estadisticas__grafico-area estadisticas__grafico-area--carrera">
+                        <canvas id="grafico-carrera" role="img" aria-label="Puntos acumulados de cada facultad a lo largo de la temporada"></canvas>
+                    </div>
+                </section>
+
+                <!-- 2. Dónde suma cada facultad: mapa de puntos por disciplina -->
+                <section class="estadisticas__grafico-caja estadisticas__grafico-caja--full" aria-labelledby="titulo-mapa">
+                    <div class="estadisticas__grafico-cabecera">
+                        <h2 class="estadisticas__grafico-titulo" id="titulo-mapa">Dónde suma cada facultad</h2>
+                        <p class="estadisticas__escala">
+                            <span class="estadisticas__escala-texto">Más oscuro, más puntos</span>
+                            <span class="estadisticas__escala-paso estadisticas__nivel-1">1–7</span>
+                            <span class="estadisticas__escala-paso estadisticas__nivel-2">8–30</span>
+                            <span class="estadisticas__escala-paso estadisticas__nivel-3">31–45</span>
+                            <span class="estadisticas__escala-paso estadisticas__nivel-4">46+</span>
+                        </p>
+                    </div>
+                    <div class="estadisticas__mapa-marco">
+                        <table class="estadisticas__mapa" id="mapa-puntos" aria-labelledby="titulo-mapa"></table>
+                    </div>
+                    <p class="estadisticas__aviso" id="mapa-vacio" hidden>Todavía no hay resultados con estos filtros.</p>
+                    <p class="estadisticas__mapa-pie">Puntos ganados en cada disciplina, antes de descontar sanciones.</p>
+                </section>
+
+                <!-- 3. Quién pierde puntos -->
+                <section class="estadisticas__grafico-caja" aria-labelledby="titulo-sanciones">
+                    <div class="estadisticas__grafico-cabecera">
+                        <h2 class="estadisticas__grafico-titulo" id="titulo-sanciones">Quién pierde puntos</h2>
+                        <p class="estadisticas__grafico-nota" id="nota-sanciones">Sanciones de toda la temporada</p>
+                    </div>
+                    <ol class="estadisticas__sanciones" id="lista-sanciones"></ol>
+                    <p class="estadisticas__aviso" id="sanciones-vacio" hidden>Sin sanciones con estos filtros.</p>
+                </section>
+
+                <!-- 4. Frente a frente: comparar dos facultades por disciplina -->
+                <section class="estadisticas__grafico-caja" aria-labelledby="titulo-h2h">
+                    <div class="estadisticas__grafico-cabecera">
+                        <h2 class="estadisticas__grafico-titulo" id="titulo-h2h">Frente a frente</h2>
+                        <p class="estadisticas__grafico-nota">Puntos por disciplina</p>
+                    </div>
+                    <div class="estadisticas__h2h-selectores">
+                        <select class="estadisticas__select" id="select-h2h-1" aria-label="Primera facultad"></select>
+                        <span>vs</span>
+                        <select class="estadisticas__select" id="select-h2h-2" aria-label="Segunda facultad"></select>
+                    </div>
+                    <div id="frente-a-frente"></div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/jump/frontend/js/api-client.js" defer></script>
+    <script src="/jump/frontend/js/auth.api.js" defer></script>
+    <script src="/jump/frontend/js/admin-login.js" defer></script>
+    <script src="/jump/frontend/js/eventos.api.js" defer></script>
+    <script src="/jump/frontend/js/ranking.api.js" defer></script>
+    <script src="/jump/frontend/js/facultades.api.js" defer></script>
+    <script src="/jump/frontend/js/sanciones.api.js" defer></script>
+    <script src="/jump/frontend/js/estadisticas.calculos.js" defer></script>
+    <script src="/jump/frontend/js/estadisticas.graficos.js" defer></script>
+    <script src="/jump/frontend/js/estadisticas.controller.js" defer></script>
+{% endblock %}

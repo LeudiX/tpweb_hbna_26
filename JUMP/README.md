@@ -67,8 +67,24 @@ Las lecturas de datos son públicas. Las operaciones de escritura requieren `Aut
 uciplays-backend/
 ├── manage.py
 ├── requirements.txt
-├── django_project/       configuración y rutas de Django
-└── sports/               modelos, API, autenticación y migraciones
-proyecto-jump-frontend/
-└── JUMP (2)/JUMP/Project/ sitio HTML, CSS y JavaScript
+├── django_project/            configuración y rutas raíz (/api, /jump, /assets, /img)
+├── public/assets/             logotipos y favicon, servidos en /assets/
+├── img/                       imágenes de las facultades, servidas en /img/
+└── sports/
+    ├── models/                clases persistentes: catalogos.py, participantes.py, eventos.py y cuentas.py
+    ├── views/                 vistas HTTP: catalogos.py, clasificacion.py, cuentas.py, eventos.py,
+    │                          paginas.py, participantes.py, recursos.py y sistema.py
+    ├── templates/sports/      base.html, includes/ (navigation.html y footer.html) y las cinco páginas
+    ├── api_utils.py           autenticación JWT, respuestas JSON y auditoría
+    ├── resultados.py          guardar_resultados: transacción del registro de posiciones
+    ├── urls.py                rutas de la API
+    ├── management/commands/   create_admin
+    └── migrations/
+frontend/                      recursos del sitio, servidos en /jump/
+├── frontend/css/              hojas de estilo
+├── frontend/js/               scripts de las páginas y del panel; api-client.js centraliza /api/
+├── scripts/js/                cartelera.js, fecha.js y formulario.js
+└── assets/                    copia de logotipos y favicon (las páginas usan uciplays-backend/public/assets)
 ```
+
+Las páginas se solicitan en `/jump/frontend/html/<nombre>.html`; `page(request, name)`, en `sports/views/paginas.py`, renderiza la plantilla correspondiente y `/jump/` redirige a la portada. `sports/views/recursos.py` entrega los archivos de `frontend/` en `/jump/...`, los de `uciplays-backend/public/assets` en `/assets/...` y los de `uciplays-backend/img` en `/img/...`.

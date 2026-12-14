@@ -30,15 +30,15 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Capturas sueltas del frontend nuevo (solo carpeta raíz de JUMP (2)/JUMP/)
-proyecto-jump-frontend/JUMP\ (2)/JUMP/*.png
+# Capturas sueltas en la raíz de frontend/ (no se versionan)
+frontend/*.png
 
 # Documentación no código
 *.docx
 *.doc
 
-# NO ignorar los logos del frontend nuevo (se versionan)
-!proyecto-jump-frontend/JUMP\ (2)/JUMP/Project/assets/**/*.png
+# NO ignorar los logos del frontend (se versionan)
+!frontend/assets/**/*.png
 
 # Backups
 *.bak_*

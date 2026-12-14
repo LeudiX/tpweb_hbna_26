@@ -1,0 +1,67 @@
+/* ==========================================================================
+   fondo-panel.css — Fondo del panel de administración de JUMP.
+
+   Un único fondo para todas las pestañas: las líneas de una cancha de
+   baloncesto en azul muy suave sobre el papel, sin la madera de las páginas
+   públicas. Es decorativo: capa fija detrás del contenido, sin animación,
+   no recibe clics y se oculta al imprimir y en el modo de alto contraste.
+   Ocupa solo la zona de contenido (a la derecha del sidebar en PC y bajo la
+   barra superior en tablet y móvil).
+
+   Generado por generar_fondo_panel.py. Para quitarlo basta con borrar la
+   línea que carga esta hoja en admin.html.
+   ========================================================================== */
+
+body.admin-con-sidebar::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--papel, #F6F4F0);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22none%22 stroke=%22%23121281%22 stroke-opacity=%22.12%22 stroke-width=%222.5%22%3E%3Crect x=%22-325.4%22 y=%2240%22 width=%222090.8%22 height=%221120%22/%3E%3Cpath d=%22M720 40V1160%22/%3E%3Ccircle cx=%22720%22 cy=%22600%22 r=%22134.4%22/%3E%3Crect x=%22-325.4%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22/%3E%3Cpath d=%22M107.7 465.6A134.4 134.4 0 0 1 107.7 734.4%22/%3E%3Cpath stroke-dasharray=%2222.4 18.7%22 d=%22M107.7 465.6A134.4 134.4 0 0 0 107.7 734.4%22/%3E%3Cpath d=%22M-325.4 107.2H-102.1A504 504 0 0 1 -102.1 1092.8H-325.4%22/%3E%3Cpath d=%22M-207.8 506.7A93.3 93.3 0 0 1 -207.8 693.3%22/%3E%3Cpath d=%22M-235.8 532.8V667.2%22/%3E%3Ccircle cx=%22-207.8%22 cy=%22600%22 r=%2216.8%22/%3E%3Crect x=%221332.3%22 y=%22417.1%22 width=%22433.1%22 height=%22365.9%22/%3E%3Cpath d=%22M1332.3 465.6A134.4 134.4 0 0 0 1332.3 734.4%22/%3E%3Cpath stroke-dasharray=%2222.4 18.7%22 d=%22M1332.3 465.6A134.4 134.4 0 0 1 1332.3 734.4%22/%3E%3Cpath d=%22M1765.4 107.2H1542.1A504 504 0 0 0 1542.1 1092.8H1765.4%22/%3E%3Cpath d=%22M1647.8 506.7A93.3 93.3 0 0 0 1647.8 693.3%22/%3E%3Cpath d=%22M1675.8 532.8V667.2%22/%3E%3Ccircle cx=%221647.8%22 cy=%22600%22 r=%2216.8%22/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+
+/* Más suave que las páginas públicas: el panel es denso en tablas y formularios. */
+body.admin-con-sidebar::before {
+    opacity: 0.6;
+}
+
+/* Tarjetas: mismo tratamiento que en Inicio. Blanco algo más cálido, borde azul
+   suave y una base fina sin difuminar; el borde al pasar el ratón se mantiene. */
+body.admin-con-sidebar :is(.admin-seccion, .admin-inicio__cifra) {
+    border-color: rgb(18 18 129 / 14%);
+    background-color: #FFFEFB;
+    box-shadow: 0 2px 0 rgb(18 18 129 / 7%);
+}
+
+body.admin-con-sidebar :is(.admin-inicio__cifra, .admin-seccion.admin-inicio__bloque):hover {
+    border-color: var(--acento);
+}
+
+@media (min-width: 1025px) {
+    body.admin-con-sidebar::before {
+        left: var(--admin-sidebar-ancho, 15rem);
+    }
+}
+
+@media (max-width: 1024px) {
+    body.admin-con-sidebar::before {
+        top: var(--admin-barra-alto, 4rem);
+    }
+}
+
+@media print {
+    body.admin-con-sidebar::before {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    body.admin-con-sidebar::before {
+        display: none;
+    }
+}

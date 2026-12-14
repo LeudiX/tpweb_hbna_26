@@ -1,0 +1,147 @@
+{% extends "sports/base.html" %}
+
+{% block recursos %}
+    <link rel="stylesheet" href="/jump/frontend/css/inicio.css">
+    <script src="/jump/scripts/js/fecha.js" defer></script>
+    <script src="/jump/scripts/js/formulario.js" defer></script>
+{% endblock %}
+
+{% block titulo %}JUMP{% endblock %}
+
+{% block contenido %}
+    <main class="main">
+    <div class="main__grid">
+    <div class="main__item main__item-resumen">
+        <h1 class="main__resumen-titulo" id="main__resumen-titulo">
+        NOVEDADES DEPORTIVAS
+    </h1>
+
+    <ul class="main__resumen-lista">
+    <li class="main__resumen-card main__resumen-card-total">
+        <h2 class="main__resumen-card-titulo">Total de eventos</h2>
+        <p class="main__resumen-card-valor">—</p>
+    </li>
+
+    <li class="main__resumen-card main__resumen-card-curso">
+        <h2 class="main__resumen-card-titulo">En curso</h2>
+        <p class="main__resumen-card-valor">—</p>
+    </li>
+
+    <li class="main__resumen-card main__resumen-card-finalizado">
+        <h2 class="main__resumen-card-titulo">Finalizados</h2>
+        <p class="main__resumen-card-valor">—</p>
+    </li>
+</ul>
+    </div>
+
+<div class="main__item main__item-dia" aria-label="Fechas de eventos">
+    <a class="main__fecha-enlace"
+        href="cartelera.html?fecha=2026-09-30#eventos"
+        data-desplazamiento="-1">
+        <time class="main__fecha" datetime="2026-09-30">
+            <span class="main__fecha-mes">SEP</span>
+            <span class="main__fecha-dia">30</span>
+            <span class="main__fecha-semana">MIÉRCOLES</span>
+        </time>
+    </a>
+
+    <a class="main__fecha-enlace"
+        href="cartelera.html?fecha=2026-10-01#eventos"
+        data-desplazamiento="0"
+        aria-current="date">
+        <time class="main__fecha" datetime="2026-10-01">
+            <span class="main__fecha-mes">OCT</span>
+            <span class="main__fecha-dia">1</span>
+            <span class="main__fecha-semana">JUEVES</span>
+        </time>
+    </a>
+
+    <a class="main__fecha-enlace"
+        href="cartelera.html?fecha=2026-10-02#eventos"
+        data-desplazamiento="1">
+        <time class="main__fecha" datetime="2026-10-02">
+            <span class="main__fecha-mes">OCT</span>
+            <span class="main__fecha-dia">2</span>
+            <span class="main__fecha-semana">VIERNES</span>
+        </time>
+    </a>
+
+    <a class="main__fecha-completa" href="cartelera.html">
+    <span>Ver cartelera completa</span>
+    <span class="main__fecha-completa-icono" aria-hidden="true">
+        <svg
+            class="main__fecha-completa-svg"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 448 512"
+            focusable="false"
+        >
+            <path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+        </svg>
+    </span>
+</a>
+    </div>
+
+        <!-- MAIN EVENT -->
+        <div class="main__item main__item-mainevent">
+            <article class="main-event">
+                <header class="main-event__encabezado">
+                    <span class="main-event__etiqueta">Main Event</span>
+                    <span class="main-event__estado" id="main-event-estado">—</span>
+                </header>
+
+                <h2 class="main-event__titulo" id="main-event-titulo">—</h2>
+
+                <div class="main-event__equipos">
+                    <div class="main-event__equipo">
+                        <img class="main-event__logo" id="main-event-logo-1" src="" alt="">
+                        <span class="main-event__nombre" id="main-event-nombre-1">—</span>
+                    </div>
+
+                    <span class="main-event__vs">VS</span>
+
+                    <div class="main-event__equipo">
+                        <img class="main-event__logo" id="main-event-logo-2" src="" alt="">
+                        <span class="main-event__nombre" id="main-event-nombre-2">—</span>
+                    </div>
+                </div>
+
+                <div class="main-event__info" id="main-event-info">—</div>
+            </article>
+        </div>
+
+        <!-- MINI RANKING -->
+        <div class="main__item main__item-ranking">
+            <section class="mini-ranking">
+                <header class="mini-ranking__cabecera">
+                    <h2 class="mini-ranking__titulo">Ranking</h2>
+                </header>
+                
+                <ol class="mini-ranking__lista" id="mini-ranking-lista"></ol>
+
+                <footer class="mini-ranking__pie">
+                    <a class="mini-ranking__enlace" href="ranking.html">Ver tabla completa</a>
+                </footer>
+            </section>
+        </div>
+
+        <!-- TARJETA EVENTO 1 -->
+        <div class="main__item main__item-bottom-izq" id="tarjeta-evento-1"></div>
+
+        <!-- TARJETA EVENTO 2 -->
+        <div class="main__item main__item-bottom-cen" id="tarjeta-evento-2"></div>
+
+        <!-- TARJETA EVENTO 3 -->
+        <div class="main__item main__item-bottom-der" id="tarjeta-evento-3"></div>
+    
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/jump/frontend/js/api-client.js" defer></script>
+    <script src="/jump/frontend/js/auth.api.js" defer></script>
+    <script src="/jump/frontend/js/admin-login.js" defer></script>
+    <script src="/jump/frontend/js/eventos.api.js" defer></script>
+    <script src="/jump/frontend/js/ranking.api.js" defer></script>
+    <script src="/jump/frontend/js/facultades.api.js" defer></script>
+    <script src="/jump/frontend/js/index.controller.js" defer></script>
+{% endblock %}

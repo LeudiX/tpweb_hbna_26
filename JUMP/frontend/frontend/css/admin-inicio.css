@@ -1,0 +1,518 @@
+/* =========================================
+   PESTAÑA INICIO (admin.inicio.js)
+   Resumen de todas las pestañas: cuatro cifras arriba y un cuadro por
+   pestaña debajo. Cada cuadro entero lleva a su pestaña: el enlace del
+   título se estira sobre el cuadro con ::after.
+   Sigue el contrato de admin-sitio.css y usa las variables de sitio.css:
+   superficies blancas con línea fina, cifras y etiquetas en Barlow
+   Condensed, un solo acento (el azul JUMP) y rojo, ámbar y verde solo
+   para el estado de los encuentros.
+   Columnas según el ancho del panel: 4 cifras en PC, 2 en tablet y 1 en
+   móvil; los cuadros, de 2 en 2 hasta que no caben.
+========================================= */
+
+.admin-inicio {
+    container-type: inline-size;
+}
+
+/* Cabecera: «Actualizado a las …» a la derecha del título */
+.admin-inicio__estado {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-2) var(--e-3);
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-inicio__estado .admin-btn {
+    width: auto;
+}
+
+/* -------------------------------------------------------------------------
+   Enlace que cubre todo el cuadro
+   ------------------------------------------------------------------------- */
+
+.admin-inicio__cifra,
+.admin-inicio__bloque {
+    position: relative;
+    transition: border-color var(--medio) ease, transform var(--rapido) ease;
+}
+
+.admin-inicio__cifra:hover,
+.admin-seccion.admin-inicio__bloque:hover {
+    border-color: var(--acento);
+}
+
+.admin-inicio__cifra:active,
+.admin-inicio__bloque:active {
+    transform: scale(0.995);
+}
+
+.admin-inicio__enlace {
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-inicio__enlace::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radio);
+    content: "";
+}
+
+.admin-inicio__enlace:focus-visible {
+    outline: none;
+}
+
+.admin-inicio__enlace:focus-visible::after {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+}
+
+/* Flecha que se adelanta al pasar el ratón, como «Ver tabla completa» del inicio público */
+.admin-inicio__flecha::before,
+.admin-inicio__ir::after {
+    display: inline-block;
+    content: "\2192";
+    transition: transform var(--medio) var(--curva);
+}
+
+.admin-inicio__cifra:hover .admin-inicio__flecha::before,
+.admin-inicio__cifra:focus-within .admin-inicio__flecha::before,
+.admin-inicio__bloque:hover .admin-inicio__ir::after,
+.admin-inicio__bloque:focus-within .admin-inicio__ir::after {
+    transform: translateX(3px);
+}
+
+/* Texto solo para lectores de pantalla («: ir a Eventos») */
+.admin-inicio__oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   Cifras
+   ------------------------------------------------------------------------- */
+
+.admin-inicio__cifras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-4);
+}
+
+@container (min-width: 50rem) {
+    .admin-inicio__cifras {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 30rem) {
+    .admin-inicio__cifras {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.admin-inicio__cifra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2);
+    min-width: 0;
+    padding: var(--e-4) var(--e-5) var(--e-5);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+}
+
+.admin-inicio__cifra-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-2);
+    margin: 0;
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.admin-inicio__flecha {
+    color: var(--acento);
+    font-family: var(--fuente-texto);
+    letter-spacing: 0;
+}
+
+.admin-inicio__cifra-valor {
+    margin: 0;
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-cifra);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-inicio__unidad {
+    color: var(--tinta-suave);
+    font-size: var(--t-lg);
+    font-weight: 600;
+}
+
+.admin-inicio__cifra-detalle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-2);
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+    line-height: 1.4;
+}
+
+.admin-inicio__parte {
+    white-space: nowrap;
+}
+
+/* El punto separador queda al final de la línea si las partes no caben juntas */
+.admin-inicio__parte:not(:last-child)::after {
+    margin-left: var(--e-2);
+    content: "·";
+}
+
+/* Puntos de color de cada estado, los mismos del marcador del inicio público */
+.admin-inicio__punto {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-right: var(--e-1);
+    white-space: nowrap;
+}
+
+.admin-inicio__punto::before {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    content: "";
+}
+
+.admin-inicio__punto--curso::before {
+    background-color: var(--estado-curso);
+}
+
+.admin-inicio__punto--pendiente::before {
+    background-color: var(--estado-pendiente);
+}
+
+.admin-inicio__punto--final::before {
+    background-color: var(--estado-final);
+}
+
+/* -------------------------------------------------------------------------
+   Cuadros de cada pestaña
+   ------------------------------------------------------------------------- */
+
+.admin-inicio__bloques {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e-5);
+}
+
+@container (min-width: 46rem) {
+    .admin-inicio__bloques {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-seccion.admin-inicio__bloque {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-4);
+    min-width: 0;
+    padding: var(--e-5);
+}
+
+@media (max-width: 600px) {
+    .admin-seccion.admin-inicio__bloque {
+        padding: var(--e-4);
+    }
+}
+
+.admin-inicio__bloque-cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e-3);
+}
+
+.admin-seccion__titulo.admin-inicio__bloque-titulo {
+    margin: 0;
+}
+
+.admin-inicio__ir {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--acento);
+    font-size: var(--t-sm);
+    font-weight: 600;
+}
+
+.admin-inicio__subtitulo {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    margin: var(--e-1) 0 calc(var(--e-2) * -1);
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+/* «En curso»: el punto rojo que late, como la etiqueta de estado de los encuentros */
+.admin-inicio__subtitulo--curso::before {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--estado-curso);
+    content: "";
+    animation: palpitar-punto 1.8s ease-out infinite;
+}
+
+.admin-inicio__vacio {
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+}
+
+.admin-inicio__nota {
+    margin: var(--e-3) 0 0;
+    padding-top: var(--e-3);
+    border-top: 1px solid var(--linea);
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+    line-height: 1.45;
+}
+
+/* Listas: una fila por encuentro, sanción o acción, separadas por una línea fina */
+.admin-inicio__lista {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-inicio__fila {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e-3);
+    padding: var(--e-3) 0;
+    border-bottom: 1px solid var(--linea);
+}
+
+.admin-inicio__fila:first-child {
+    padding-top: 0;
+}
+
+.admin-inicio__fila:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.admin-inicio__fila--simple {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+}
+
+.admin-inicio__fila--curso {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.admin-inicio__fila--sancion {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+}
+
+/* Día y hora del encuentro, como en un marcador */
+.admin-inicio__cuando {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-family: var(--fuente-titular);
+    line-height: 1.1;
+}
+
+.admin-inicio__dia {
+    color: var(--acento);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.admin-inicio__hora {
+    color: var(--tinta);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.admin-inicio__que {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.admin-inicio__equipos {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-md);
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.admin-inicio__detalle,
+.admin-inicio__fecha {
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+    line-height: 1.4;
+}
+
+.admin-inicio__fecha {
+    white-space: nowrap;
+}
+
+.admin-inicio__accion {
+    color: var(--tinta);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+/* Puntos descontados de cada sanción */
+.admin-inicio__puntos {
+    display: flex;
+    flex-direction: column;
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.admin-inicio__unidad-pts {
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Ranking: la lista del ranking del inicio público, con los puntos al final */
+.admin-inicio__ranking .mini-ranking__puntos {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+/* Barras: equipos por facultad y encuentros por disciplina */
+.admin-inicio__barras {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-inicio__barra {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 30%) minmax(0, 1fr) 2.25rem;
+    align-items: center;
+    gap: var(--e-3);
+}
+
+.admin-inicio__barra-nombre {
+    overflow: hidden;
+    color: var(--tinta);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-inicio__barra-pista {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--acento-tinte);
+}
+
+.admin-inicio__barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--acento);
+}
+
+.admin-inicio__barra-valor {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+    text-align: right;
+}
+
+/* -------------------------------------------------------------------------
+   Al llegar desde un cuadro del Inicio, la sección de destino no queda
+   tapada por la barra superior de tablet y móvil.
+   ------------------------------------------------------------------------- */
+
+.admin-tab .admin-seccion {
+    scroll-margin-top: var(--e-5);
+}
+
+@media (max-width: 1024px) {
+    .admin-tab .admin-seccion {
+        scroll-margin-top: calc(var(--admin-barra-alto, 4rem) + var(--e-4));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-inicio__cifra,
+    .admin-inicio__bloque,
+    .admin-inicio__flecha::before,
+    .admin-inicio__ir::after {
+        transition: none;
+    }
+
+    .admin-inicio__cifra:active,
+    .admin-inicio__bloque:active {
+        transform: none;
+    }
+
+    .admin-inicio__subtitulo--curso::before {
+        animation: none;
+    }
+}

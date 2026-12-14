@@ -1,0 +1,126 @@
+/* ==========================================================================
+   admin-busqueda.css — Barra de búsqueda de los listados del panel.
+
+   Se carga después de admin-sitio.css y usa sus mismos colores, radios y
+   espacios: el campo es un admin-form__input con una lupa a la izquierda,
+   un botón ✕ para vaciarlo y, debajo, el contador «3 de 12».
+   La lógica está en frontend/js/admin.busqueda.js.
+   ========================================================================== */
+
+.admin-busqueda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    max-width: 36rem;
+    margin-bottom: var(--e-4);
+}
+
+.admin-busqueda__campo {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-busqueda__lupa {
+    position: absolute;
+    left: var(--e-3);
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--tinta-suave);
+    pointer-events: none;
+    transition: color var(--medio) ease;
+}
+
+.admin-busqueda__campo:focus-within .admin-busqueda__lupa {
+    color: var(--acento);
+}
+
+.admin-busqueda__input {
+    width: 100%;
+    padding-left: calc(var(--e-3) + 1.125rem + var(--e-2));
+    padding-right: calc(var(--e-2) + 2rem);
+}
+
+/* El ✕ propio de los navegadores se sustituye por el del panel */
+.admin-busqueda__input::-webkit-search-cancel-button,
+.admin-busqueda__input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.admin-busqueda__limpiar {
+    position: absolute;
+    right: var(--e-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tinta-suave);
+    cursor: pointer;
+    transition: background-color var(--rapido) ease, color var(--rapido) ease;
+}
+
+.admin-busqueda__limpiar[hidden] {
+    display: none;
+}
+
+.admin-busqueda__limpiar svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.admin-busqueda__limpiar:hover {
+    background-color: var(--acento-tinte);
+    color: var(--acento);
+}
+
+.admin-busqueda__limpiar:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+}
+
+.admin-busqueda__contador {
+    min-height: 1.1em;
+    margin: 0;
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.admin-busqueda__contador:empty {
+    min-height: 0;
+}
+
+/* Aviso bajo la tabla cuando ninguna fila coincide */
+.admin-busqueda__vacio {
+    margin: var(--e-3) 0 0;
+    padding: var(--e-4);
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background-color: var(--superficie-tinte);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    text-align: center;
+}
+
+.admin-busqueda__vacio[hidden] {
+    display: none;
+}
+
+/* Filas ocultas por la búsqueda */
+.admin-form__tabla tr[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .admin-busqueda {
+        max-width: none;
+    }
+}

@@ -1,0 +1,67 @@
+{% extends "sports/base.html" %}
+
+{% block recursos %}
+    <link rel="stylesheet" href="/jump/frontend/css/inicio.css">
+    <link rel="stylesheet" href="/jump/frontend/css/cartelera.css">
+    <script src="/jump/scripts/js/cartelera.js" defer></script>
+    <script src="/jump/scripts/js/formulario.js" defer></script>
+{% endblock %}
+
+{% block titulo %}Cartelera - JUMP{% endblock %}
+
+{% block contenido %}
+    <!-- CONTENIDO PRINCIPAL: CALENDARIO -->
+    <main class="main">
+        <div class="calendario-contenedor">
+            
+            <!-- Controles del Mes -->
+            <div class="calendario__cabecera">
+                <button type="button" class="calendario__btn" id="btn-prev" aria-label="Mes anterior">
+                    <svg class="calendario__btn-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>
+                </button>
+                <div class="calendario__titulo">
+                    <h1 class="calendario__mes" id="mes-actual">Cargando...</h1>
+                    <button type="button" class="calendario__hoy" id="btn-hoy" hidden>Volver a hoy</button>
+                </div>
+                <button type="button" class="calendario__btn" id="btn-next" aria-label="Mes siguiente">
+                    <svg class="calendario__btn-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+            </div>
+
+            <!-- Días de la semana -->
+            <div class="calendario__dias-semana">
+                <span>DOM</span><span>LUN</span><span>MAR</span><span>MIE</span>
+                <span>JUE</span><span>VIE</span><span>SAB</span>
+            </div>
+
+            <!-- Cuadrícula dinámica controlada por JavaScript -->
+            <div class="calendario__grid" id="calendario-grid">
+                <!-- El archivo cartelera.js generará los días y eventos aquí -->
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- VENTANA MODAL (Detalles del Evento) -->
+    <div class="modal" id="modal-eventos">
+        <div class="modal__contenido">
+            <button type="button" class="modal__cerrar" aria-label="Cerrar ventana">
+                <svg class="sitio-icono-cerrar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <h2 class="modal__fecha" id="modal-fecha-titulo">Fecha</h2>
+            
+            <!-- Lista dinámica controlada por JavaScript -->
+            <div class="modal__lista-eventos" id="modal-lista">
+                <!-- Los detalles de los partidos se inyectarán aquí -->
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/jump/frontend/js/api-client.js" defer></script>
+<script src="/jump/frontend/js/auth.api.js" defer></script>
+<script src="/jump/frontend/js/admin-login.js" defer></script>
+<script src="/jump/frontend/js/eventos.api.js" defer></script>
+<script src="/jump/frontend/js/cartelera.controller.js" defer></script>
+{% endblock %}

@@ -36,7 +36,14 @@ MIDDLEWARE = [
 ROOT_URLCONF = "django_project.urls"
 WSGI_APPLICATION = "django_project.wsgi.application"
 ASGI_APPLICATION = "django_project.asgi.application"
-TEMPLATES = []
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": []},
+    }
+]
 
 postgres_settings = {
     "NAME": os.environ.get("DB_NAME", "").strip(),
@@ -68,12 +75,6 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 APPEND_SLASH = False
 
-FRONTEND_ROOT = (
-    REPOSITORY_ROOT
-    / "proyecto-jump-frontend"
-    / "JUMP (2)"
-    / "JUMP"
-    / "Project"
-)
+FRONTEND_ROOT = REPOSITORY_ROOT / "frontend"
 ASSET_ROOT = BASE_DIR / "public" / "assets"
 IMAGE_ROOT = BASE_DIR / "img"

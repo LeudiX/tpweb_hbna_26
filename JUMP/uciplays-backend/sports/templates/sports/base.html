@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="{% block idioma %}es{% endblock %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block recursos %}{% endblock %}
+{% block estilos_sitio %}
+    <link rel="preload" href="/jump/frontend/fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/jump/frontend/fuentes/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/jump/frontend/css/sitio.css">
+{% endblock %}
+{% if pagina_activa != "admin" %}
+    <link rel="stylesheet" href="/jump/frontend/css/fondos.css">
+{% endif %}
+    <link rel="shortcut icon" href="/assets/favicon/favicon.png" type="image/x-icon">
+{% block bibliotecas %}{% endblock %}
+    <title>{% block titulo %}JUMP{% endblock %}</title>
+</head>
+<body{% block atributos_body %} class="has-mobile-bottom-nav pagina-{{ pagina_activa }}"{% endblock %}>
+
+{% block navegacion %}{% include "sports/includes/navigation.html" %}{% endblock %}
+
+{% block contenido %}{% endblock %}
+
+{% include "sports/includes/footer.html" %}
+
+{% block dialogos %}
+    <!-- VENTANA MODAL DE ADMINISTRACIÓN -->
+    <div class="modal-admin" id="modal-admin">
+        <div class="modal-admin__contenido">
+            <button type="button" class="modal-admin__cerrar" id="btn-cerrar-admin" aria-label="Cerrar ventana">
+                <svg class="sitio-icono-cerrar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <h2 class="modal-admin__titulo">Solo Administración</h2>
+
+            <form class="modal-admin__form" id="form-admin">
+                <div class="modal-admin__grupo">
+                    <label for="admin-user" class="modal-admin__label">Usuario</label>
+                    <input type="text" id="admin-user" class="modal-admin__input" required placeholder="Ingresa tu usuario">
+                </div>
+
+                <div class="modal-admin__grupo">
+                    <label for="admin-pass" class="modal-admin__label">Contraseña</label>
+                    <input type="password" id="admin-pass" class="modal-admin__input" required placeholder="Ingresa tu contraseña">
+                </div>
+
+                <div class="modal-admin__error" id="login-error" style="display:none;"></div>
+                <p class="modal-admin__estado" id="login-estado" role="status" aria-live="polite"></p>
+                <button type="submit" class="modal-admin__btn-submit">
+                    <svg class="modal-admin__btn-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                    <span class="modal-admin__btn-texto">Ingresar</span>
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

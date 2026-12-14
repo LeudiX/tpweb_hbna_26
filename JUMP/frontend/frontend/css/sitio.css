@@ -1,0 +1,2534 @@
+/* ==========================================================================
+   sitio.css — Capa visual del sitio público de JUMP (inicio, ranking,
+   cartelera y estadísticas). Se carga después de la hoja de cada página
+   desde base.html; el panel de administración no la carga.
+
+   CONTRATO DE DISEÑO
+   - Referencia: las tablas de resultados de la prensa deportiva y los
+     marcadores de estadio: cifras condensadas, etiquetas cortas en
+     versalitas y reglas finas en lugar de cajas con sombra.
+   - Tipografía: Barlow Condensed 600/700 para titulares, cifras y etiquetas
+     (nace de la señalética y se lee como un marcador); Barlow 400/600 para
+     el texto. Escala: 13 / 15 / 17 / 22 / 28 / 34 / 44 px.
+   - Color: papel cálido de fondo, superficies blancas y una sola tinta de
+     acento (el azul JUMP). Rojo, ámbar y verde solo para el estado de un
+     evento (en curso, pendiente, finalizado).
+   - Espaciado: unidad de 4 px; escala 4, 8, 12, 16, 24, 32, 48.
+   - Composición: se conserva la rejilla de cada página; las piezas se
+     separan con una línea fina y la jerarquía sale del tamaño y el peso.
+   - Movimiento: una sola idea, "confirmar": respuestas cortas (120-260 ms)
+     al pasar, pulsar o validar; el acceso correcto se confirma antes de
+     entrar al panel. Todo se desactiva con prefers-reduced-motion.
+   - Prohibido aquí: emojis, degradados o desenfoques de fondo, y sombras
+     difusas como separador.
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   Fuentes (servidas por el propio sitio; licencia en ../fuentes/OFL.txt)
+   ------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: "Barlow";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fuentes/barlow-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fuentes/barlow-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fuentes/barlow-condensed-600.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fuentes/barlow-condensed-700.woff2") format("woff2");
+}
+
+/* -------------------------------------------------------------------------
+   Variables
+   ------------------------------------------------------------------------- */
+
+:root {
+    --papel: #F6F4F0;
+    --superficie: #FFFFFF;
+    --superficie-tinte: #F3F1FA;
+    --tinta: #17162B;
+    --tinta-suave: #5B596F;
+    --tinta-tenue: #8D8AA0;
+    --linea: #E4E0EA;
+    --linea-fuerte: #8A86A0;
+    --placeholder: #77748C;
+    --marca: #121281;
+    --acento: #1A1088;
+    --acento-hover: #2B20A8;
+    --acento-tinte: #ECEAFB;
+    --anillo: rgb(26 16 136 / 18%);
+    --vivo: #C9F765;
+    --exito: #1E7A55;
+    --estado-curso: #B8324B;
+    --estado-pendiente: #865000;
+    --estado-final: #207A57;
+    --velo: rgb(23 22 43 / 55%);
+
+    --fuente-texto: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --fuente-titular: "Barlow Condensed", "Arial Narrow", var(--fuente-texto);
+
+    --t-xs: 0.8125rem;
+    --t-sm: 0.9375rem;
+    --t-md: 1.0625rem;
+    --t-lg: 1.375rem;
+    --t-xl: 1.75rem;
+    --t-2xl: 2.125rem;
+    --t-3xl: 2.75rem;
+    --t-cifra: 3.125rem;
+    /* Mismo tamaño para el título de cada tarjeta de la portada
+       (Main Event, Ranking y los próximos eventos) */
+    --t-titulo-tarjeta: clamp(1.375rem, 1rem + 0.9vw, 1.75rem);
+    --t-titulo-evento: clamp(1.625rem, 1.1rem + 1.4vw, 2.125rem);
+
+    --e-1: 0.25rem;
+    --e-2: 0.5rem;
+    --e-3: 0.75rem;
+    --e-4: 1rem;
+    --e-5: 1.5rem;
+    --e-6: 2rem;
+    --e-7: 3rem;
+
+    --radio: 0.75rem;
+    --radio-sm: 0.5rem;
+    --ancho: 70rem;
+    --alto-header: 4.5rem;
+    --margen-lateral: var(--e-5);
+
+    --rapido: 120ms;
+    --medio: 180ms;
+    --lento: 260ms;
+    --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --sombra-flotante: 0 24px 48px -16px rgb(23 22 43 / 32%);
+
+    /* Puente con las variables que ya usan las hojas de cada página */
+    --color-bg: var(--papel);
+    --color-nav: var(--superficie);
+    --color-surface: var(--superficie);
+    --color-surface-secondary: var(--superficie-tinte);
+    --color-focus: var(--acento-tinte);
+    --color-text-primary: var(--tinta);
+    --color-text-secondary: var(--tinta-suave);
+    --color-border: var(--linea);
+    --color-action: var(--acento);
+    --color-action-hover: var(--acento-hover);
+    --font-family-base: var(--fuente-texto);
+    --font-family-display: var(--fuente-titular);
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --alto-header: 4rem;
+        --margen-lateral: var(--e-4);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------- */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    background-color: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--t-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+    text-wrap: balance;
+}
+
+::selection {
+    background-color: var(--vivo);
+    color: var(--tinta);
+}
+
+:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   Cabecera
+   ------------------------------------------------------------------------- */
+
+.header {
+    height: var(--alto-header);
+    border-bottom: 1px solid var(--linea);
+    background-color: var(--superficie);
+    box-shadow: none;
+}
+
+.header__container {
+    width: 100%;
+    max-width: calc(var(--ancho) + 2 * var(--margen-lateral));
+    margin-inline: auto;
+    padding-inline: var(--margen-lateral);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.header__brand {
+    justify-self: start;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1875rem;
+    border-radius: var(--radio-sm);
+}
+
+.header__logo {
+    height: 2.375rem;
+}
+
+.header__lema {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Enlaces y botón de administración: se conservan los botones y la animación
+   de inicio.css; aquí solo cambian el tamaño de letra y el foco. */
+
+.header__nav-link {
+    font-size: var(--t-md);
+}
+
+.header__nav-item:not(:last-child)::after {
+    background-color: var(--linea-fuerte);
+}
+
+.header__admin-link {
+    justify-self: end;
+    font-size: 0.95rem;
+}
+
+.header__nav-link:focus-visible,
+.header__admin-link:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+}
+
+/* Navegación inferior (tableta y móvil) */
+
+@media (max-width: 1024px) {
+    .header__logo {
+        height: 2.125rem;
+    }
+
+    .header__admin-link {
+        font-size: 0.875rem;
+    }
+
+    .mobile-bottom-nav {
+        gap: var(--e-1);
+        min-height: 4rem;
+        padding: var(--e-1) var(--e-2) calc(var(--e-1) + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--linea);
+        background-color: var(--superficie);
+        box-shadow: none;
+    }
+
+    .mobile-bottom-nav__link {
+        position: relative;
+        grid-auto-rows: min-content;
+        align-content: center;
+        gap: 0.1875rem;
+        border-radius: var(--radio-sm);
+        color: var(--tinta-suave);
+    }
+
+    .mobile-bottom-nav__link:hover {
+        background-color: var(--superficie-tinte);
+        color: var(--tinta);
+    }
+
+    .mobile-bottom-nav__link:focus-visible {
+        background-color: var(--superficie-tinte);
+        color: var(--tinta);
+        outline: 2px solid var(--acento);
+        outline-offset: -2px;
+    }
+
+    .mobile-bottom-nav__link[aria-current="page"] {
+        background: none;
+        color: var(--acento);
+    }
+
+    .mobile-bottom-nav__link[aria-current="page"]::before {
+        position: absolute;
+        top: calc(-1 * var(--e-1) - 1px);
+        left: 50%;
+        width: 1.75rem;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+        background-color: var(--acento);
+        content: "";
+        transform: translateX(-50%);
+    }
+
+    .mobile-bottom-nav__icon {
+        width: 1.375rem;
+        height: 1.375rem;
+        stroke-width: 1.75;
+    }
+
+    .mobile-bottom-nav__texto {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1;
+    }
+
+    .has-mobile-bottom-nav .footer {
+        padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 480px) {
+    .header__admin-link {
+        font-size: 0.8125rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .header__logo {
+        height: 1.875rem;
+    }
+
+    .header__lema {
+        font-size: 0.6875rem;
+        letter-spacing: 0;
+    }
+
+    .header__admin-link {
+        font-size: 0.75rem;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Contenido principal
+   ------------------------------------------------------------------------- */
+
+.main {
+    padding: calc(var(--alto-header) + var(--e-6)) var(--margen-lateral) var(--e-7);
+}
+
+.main__grid {
+    max-width: var(--ancho);
+    margin-top: 0;
+    gap: var(--e-5);
+}
+
+@media (max-width: 480px) {
+    .main {
+        padding-top: calc(var(--alto-header) + var(--e-5));
+        padding-bottom: var(--e-6);
+    }
+
+    .main__grid {
+        gap: var(--e-4);
+    }
+}
+
+/* Piezas con superficie: una línea fina en lugar de sombra */
+
+.main-event,
+.mini-ranking,
+.tarjeta-evento,
+.estadisticas__filtros,
+.estadisticas__grafico-caja {
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    box-shadow: none;
+}
+
+/* Etiqueta corta en versalitas, común a varias piezas */
+
+.main-event__etiqueta,
+.tarjeta-evento__deporte,
+.main__resumen-lista .main__resumen-card-titulo,
+.estadisticas__card h3,
+.estadisticas__filtro-grupo label {
+    font-family: var(--fuente-titular);
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------------------
+   Inicio: titular y marcador de contadores
+   ------------------------------------------------------------------------- */
+
+.main__item-resumen {
+    justify-content: flex-end;
+    gap: var(--e-4);
+}
+
+.main__resumen-titulo {
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-3xl);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-align: left;
+}
+
+.main__resumen-lista {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    text-align: left;
+}
+
+.main__resumen-lista .main__resumen-card {
+    min-height: 0;
+    justify-content: space-between;
+    gap: var(--e-2);
+    padding: var(--e-4) var(--e-5);
+    border-radius: 0;
+    background: none;
+}
+
+.main__resumen-lista .main__resumen-card + .main__resumen-card {
+    border-left: 1px solid var(--linea);
+}
+
+.main__resumen-lista .main__resumen-card-titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    line-height: 1.2;
+}
+
+.main__resumen-lista .main__resumen-card-valor {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-cifra);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.main__resumen-card-curso .main__resumen-card-titulo::before,
+.main__resumen-card-finalizado .main__resumen-card-titulo::before {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    content: "";
+}
+
+.main__resumen-card-curso .main__resumen-card-titulo::before {
+    background-color: var(--estado-curso);
+    animation: palpitar-punto 1.8s ease-out infinite;
+}
+
+.main__resumen-card-finalizado .main__resumen-card-titulo::before {
+    background-color: var(--estado-final);
+}
+
+@media (max-width: 480px) {
+    .main__resumen-titulo {
+        font-size: var(--t-2xl);
+    }
+
+    .main__resumen-lista {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .main__resumen-card-total {
+        grid-column: auto;
+    }
+
+    .main__resumen-lista .main__resumen-card {
+        padding: var(--e-3);
+    }
+
+    .main__resumen-lista .main__resumen-card-titulo {
+        font-size: var(--t-xs);
+    }
+
+    .main__resumen-lista .main__resumen-card-valor {
+        font-size: var(--t-2xl);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Inicio: fechas
+   ------------------------------------------------------------------------- */
+
+.main__fecha {
+    width: 6.5rem;
+    min-height: 7.5rem;
+    padding: var(--e-2);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    box-shadow: 0 1px 2px rgb(23 22 43 / 6%), 0 8px 18px -10px rgb(23 22 43 / 22%);
+}
+
+.main__fecha-mes {
+    min-height: 1.5rem;
+    border-radius: 0.375rem;
+    background-color: var(--acento);
+    color: #FFFFFF;
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.main__fecha-dia {
+    margin-top: var(--e-2);
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: 3.25rem;
+    font-weight: 700;
+}
+
+.main__fecha-semana {
+    margin-top: var(--e-1);
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.main__fecha-completa {
+    margin-top: var(--e-4);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    transition: color var(--medio) ease;
+}
+
+.main__fecha-completa::after {
+    transition: width var(--lento) var(--curva);
+}
+
+.main__fecha-completa-svg {
+    transition: transform var(--lento) var(--curva);
+}
+
+/* -------------------------------------------------------------------------
+   Inicio: evento principal
+   ------------------------------------------------------------------------- */
+
+.main-event {
+    padding: var(--e-5);
+}
+
+.main-event__encabezado {
+    margin-bottom: var(--e-4);
+}
+
+.main-event__etiqueta,
+.mini-ranking__titulo,
+.tarjeta-evento__deporte {
+    color: var(--acento);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-titulo-tarjeta);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.main-event__etiqueta {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.main-event__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+}
+
+.main-event__estado--curso {
+    animation: none;
+}
+
+.main-event__estado--curso::before {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background-color: currentColor;
+    content: "";
+    animation: palpitar-punto 1.8s ease-out infinite;
+}
+
+.main-event__estado--proximo {
+    background-color: var(--color-pending-bg);
+    color: var(--color-pending);
+}
+
+.main-event__titulo {
+    margin: 0 0 var(--e-5);
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-titulo-evento);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.main-event__logo {
+    width: 8.5rem;
+    height: 8.5rem;
+}
+
+.main-event__equipo {
+    gap: var(--e-3);
+}
+
+.main-event__nombre {
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xl);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+.main-event__vs {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.main-event__info {
+    margin-top: var(--e-5);
+    padding-top: var(--e-4);
+    border-top: 1px solid var(--linea);
+    color: var(--tinta);
+    font-size: var(--t-md);
+    font-weight: 600;
+}
+
+@media (max-width: 360px) {
+    .main__resumen-lista .main__resumen-card {
+        padding: var(--e-3) 0.625rem;
+    }
+
+    .main__resumen-lista .main__resumen-card-titulo {
+        font-size: 0.6875rem;
+        letter-spacing: 0.04em;
+    }
+
+    .main__resumen-card-curso .main__resumen-card-titulo::before,
+    .main__resumen-card-finalizado .main__resumen-card-titulo::before {
+        content: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-event {
+        padding: var(--e-4);
+    }
+
+    .main-event__titulo {
+        margin-bottom: var(--e-4);
+    }
+
+    .main-event__logo {
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+
+    .main-event__nombre {
+        font-size: var(--t-lg);
+    }
+
+    .main-event__vs {
+        font-size: var(--t-md);
+    }
+
+    .main-event__info {
+        margin-top: var(--e-4);
+        padding-top: var(--e-3);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Lista de ranking (inicio y página de ranking)
+   ------------------------------------------------------------------------- */
+
+.mini-ranking {
+    padding: var(--e-5);
+}
+
+.mini-ranking__cabecera {
+    margin-bottom: var(--e-3);
+    text-align: center;
+}
+
+
+.mini-ranking__lista {
+    gap: 0;
+}
+
+.mini-ranking__item {
+    gap: var(--e-3);
+    padding: var(--e-2);
+    border-bottom: 1px solid var(--linea);
+    border-radius: 0;
+}
+
+.mini-ranking__item--primero {
+    border-bottom-color: transparent;
+    border-radius: var(--radio-sm);
+    background-color: var(--superficie-tinte);
+}
+
+.mini-ranking__posicion {
+    width: 1.25rem;
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.mini-ranking__item--primero .mini-ranking__posicion {
+    color: var(--acento);
+}
+
+.mini-ranking__logo {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.mini-ranking__nombre {
+    font-size: var(--t-md);
+    font-weight: 600;
+}
+
+.mini-ranking__puntos {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.mini-ranking__pie {
+    margin-top: var(--e-3);
+    padding-top: var(--e-3);
+    border-top: 1px solid var(--linea);
+    text-align: center;
+}
+
+.mini-ranking__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.25rem;
+    color: var(--acento);
+    font-size: var(--t-sm);
+    font-weight: 600;
+}
+
+.mini-ranking__enlace::after {
+    content: "\2192";
+    transition: transform var(--medio) var(--curva);
+}
+
+.mini-ranking__enlace:hover {
+    color: var(--acento-hover);
+}
+
+.mini-ranking__enlace:hover::after,
+.mini-ranking__enlace:focus-visible::after {
+    transform: translateX(3px);
+}
+
+/* -------------------------------------------------------------------------
+   Inicio: próximos eventos
+   ------------------------------------------------------------------------- */
+
+.tarjeta-evento {
+    padding: var(--e-4);
+    transition: border-color var(--medio) ease, transform var(--medio) var(--curva);
+}
+
+.tarjeta-evento:hover,
+.tarjeta-evento:focus-visible {
+    border-color: var(--linea-fuerte);
+    box-shadow: none;
+    transform: translateY(-2px);
+}
+
+.tarjeta-evento:active {
+    transform: translateY(0);
+}
+
+.tarjeta-evento__cabecera {
+    position: relative;
+    justify-content: center;
+    margin-bottom: var(--e-3);
+    padding-inline: var(--e-5);
+}
+
+.tarjeta-evento__deporte {
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+/* El punto de estado queda a la derecha sin descentrar el título */
+.tarjeta-evento__estado {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+}
+
+.tarjeta-evento__estado--curso {
+    animation: palpitar-punto 1.8s ease-out infinite;
+}
+
+.tarjeta-evento__logo {
+    width: 3.25rem;
+    height: 3.25rem;
+}
+
+.tarjeta-evento__facultad {
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.tarjeta-evento__vs {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.tarjeta-evento__pie {
+    margin-top: var(--e-3);
+    padding-top: var(--e-3);
+    border-top: 1px solid var(--linea);
+}
+
+.tarjeta-evento__fecha {
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+/* Hueco sin evento: borde discontinuo y sin superficie */
+.tarjeta-evento--vacia {
+    border-style: dashed;
+    border-color: var(--linea-fuerte);
+    background-color: transparent;
+}
+
+.tarjeta-evento__mensaje {
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    font-weight: 400;
+}
+
+.tarjeta-evento__accion {
+    color: var(--acento);
+    font-size: var(--t-sm);
+    font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+   Pie de página
+   ------------------------------------------------------------------------- */
+
+.footer {
+    background-color: var(--marca);
+    /* El logo de la UCI (y el zoom de los logos al pasar el ratón) sobresale
+       del pie por su margen transparente: sin recortarlo, la página se alarga
+       un par de píxeles y asoma el fondo claro bajo el pie. */
+    overflow: hidden;
+    /* Con el escalado de pantalla al 125 % o 150 %, el final de la página cae
+       entre dos píxeles y quedaba medio píxel claro: esta sombra lo pinta del
+       mismo azul sin alargar la página. */
+    box-shadow: 0 0.5rem 0 var(--marca);
+}
+
+.footer__container {
+    max-width: calc(var(--ancho) + 2 * var(--margen-lateral));
+    padding: var(--e-5) var(--margen-lateral);
+}
+
+.footer__brand {
+    border-radius: var(--radio-sm);
+}
+
+.footer__brand--izq {
+    justify-self: start;
+}
+
+.footer__brand--der {
+    justify-self: end;
+}
+
+.footer__logo {
+    height: 3.5rem;
+    transition: transform var(--medio) ease;
+}
+
+/* El mismo hover de antes: el logo crece un poco. También al llegar con el teclado. */
+.footer__brand:hover .footer__logo,
+.footer__brand:focus-visible .footer__logo {
+    transform: scale(1.05);
+}
+
+.footer__brand--der .footer__logo {
+    --alto-uci: 8.5rem;
+    height: var(--alto-uci);
+    /* El PNG de la UCI trae margen transparente arriba (16 %) y abajo (19 %):
+       se compensa para que el logo se vea mayor sin agrandar el pie. */
+    margin-block: calc(var(--alto-uci) * -0.16) calc(var(--alto-uci) * -0.19);
+}
+
+.footer__nav-list {
+    gap: var(--e-5);
+}
+
+.footer__nav-link {
+    color: rgb(255 255 255 / 82%);
+    font-size: var(--t-md);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: color var(--medio) ease, text-decoration-color var(--medio) ease;
+}
+
+.footer__nav-link:hover,
+.footer__nav-link:focus-visible {
+    color: #FFFFFF;
+    text-decoration-color: var(--vivo);
+    transform: none;
+}
+
+.footer__nav-link:focus-visible,
+.footer__brand:focus-visible {
+    outline: 2px solid var(--vivo);
+    outline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+    .footer__container {
+        gap: var(--e-4);
+        padding-block: var(--e-5);
+    }
+
+    .footer__brand--izq,
+    .footer__brand--der {
+        justify-self: center;
+    }
+
+    .footer__logo {
+        height: 3rem;
+    }
+
+    .footer__brand--der .footer__logo {
+        --alto-uci: 7rem;
+    }
+
+    .footer__nav-list {
+        gap: clamp(var(--e-3), 4vw, var(--e-5));
+    }
+
+    .footer__nav-link {
+        font-size: clamp(0.8125rem, 3.9vw, 1.0625rem);
+        letter-spacing: 0;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Ventanas (acceso de administración y detalle de la cartelera)
+   ------------------------------------------------------------------------- */
+
+.modal-admin,
+.modal {
+    background-color: var(--velo);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.modal-admin--activo,
+.modal--activo {
+    animation: sitio-fundido var(--medio) ease-out;
+}
+
+.modal-admin__contenido,
+.modal__contenido {
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra-flotante);
+    animation: sitio-entrada var(--lento) var(--curva);
+}
+
+.modal-admin__cerrar,
+.modal__cerrar {
+    top: var(--e-3);
+    right: var(--e-3);
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    place-items: center;
+    border-radius: var(--radio-sm);
+    color: var(--tinta-suave);
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: background-color var(--medio) ease, color var(--medio) ease;
+}
+
+.modal-admin__cerrar:hover,
+.modal__cerrar:hover {
+    background-color: var(--superficie-tinte);
+    color: var(--tinta);
+}
+
+.modal-admin__cerrar:focus-visible,
+.modal__cerrar:focus-visible {
+    border-radius: var(--radio-sm);
+    outline: 2px solid var(--acento);
+    outline-offset: 0;
+}
+
+.sitio-icono-cerrar {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+@keyframes sitio-fundido {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes sitio-entrada {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Acceso de administración */
+
+.modal-admin__contenido {
+    max-width: 24rem;
+    padding: var(--e-6);
+}
+
+.modal-admin__titulo {
+    margin: 0 0 var(--e-5);
+    padding-right: var(--e-6);
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: left;
+}
+
+.modal-admin__form {
+    gap: var(--e-4);
+}
+
+.modal-admin__grupo {
+    gap: 0.375rem;
+}
+
+.modal-admin__label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+}
+
+.modal-admin__input {
+    height: 2.75rem;
+    padding: 0 var(--e-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background-color: var(--superficie);
+    font-size: var(--t-md);
+    transition: border-color var(--medio) ease, box-shadow var(--medio) ease, background-color var(--medio) ease;
+}
+
+.modal-admin__input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+}
+
+.modal-admin__input:hover {
+    border-color: var(--tinta-suave);
+}
+
+.modal-admin__input:focus {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 3px var(--anillo);
+}
+
+.modal-admin__error {
+    border-radius: var(--radio-sm);
+    font-size: var(--t-sm);
+    font-weight: 600;
+}
+
+.modal-admin__error--visible {
+    animation: sitio-aparecer var(--medio) var(--curva);
+}
+
+.modal-admin__btn-submit {
+    position: relative;
+    display: inline-flex;
+    height: 2.875rem;
+    margin-top: var(--e-2);
+    padding: 0 var(--e-4);
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-2);
+    border-radius: var(--radio-sm);
+    background-color: var(--acento);
+    font-family: var(--fuente-texto);
+    font-size: var(--t-md);
+    font-weight: 600;
+    transition: background-color var(--medio) ease, transform var(--rapido) ease;
+}
+
+.modal-admin__btn-submit:hover {
+    background-color: var(--acento-hover);
+    transform: none;
+}
+
+.modal-admin__btn-submit:active {
+    transform: scale(0.98);
+}
+
+.modal-admin__btn-submit:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+}
+
+.modal-admin__btn-submit--cargando,
+.modal-admin__btn-submit--cargando:hover {
+    background-color: var(--acento-hover);
+    cursor: progress;
+}
+
+/* Indicador de espera mientras se comprueban las credenciales */
+.modal-admin__btn-submit--cargando::after {
+    position: absolute;
+    right: var(--e-4);
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(255 255 255 / 35%);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    content: "";
+    animation: sitio-girar 700ms linear infinite;
+}
+
+.modal-admin__btn-check {
+    display: none;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+/* Credenciales correctas: el botón se vuelve verde y dibuja la marca */
+.modal-admin__btn-submit.modal-admin__btn-submit--exito {
+    background-color: var(--exito);
+    color: #FFFFFF;
+    cursor: default;
+    animation: sitio-confirmar 420ms var(--curva);
+}
+
+.modal-admin__btn-submit--exito .modal-admin__btn-check {
+    display: block;
+    animation: sitio-trazo 380ms 90ms var(--curva) forwards;
+}
+
+.modal-admin__contenido--exito .modal-admin__input {
+    border-color: var(--exito);
+    box-shadow: none;
+}
+
+.modal-admin__contenido--saliendo {
+    animation: sitio-salida 240ms ease-in forwards;
+}
+
+/* Credenciales incorrectas: el formulario se sacude una vez */
+.modal-admin__form--error {
+    animation: sitio-sacudir 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.modal-admin__estado {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@keyframes sitio-aparecer {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sitio-girar {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes sitio-trazo {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes sitio-confirmar {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+@keyframes sitio-salida {
+    to { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+
+@keyframes sitio-sacudir {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(3px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+}
+
+/* -------------------------------------------------------------------------
+   Ranking
+   ------------------------------------------------------------------------- */
+
+.ranking {
+    font-family: var(--fuente-texto);
+}
+
+.ranking__titulo {
+    max-width: 56rem;
+    margin: 0 auto var(--e-5);
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-3xl);
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+}
+
+.ranking__cabecera {
+    padding-bottom: var(--e-2);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ranking__cabecera-dato {
+    font-size: var(--t-xs);
+}
+
+.ranking__mini dd {
+    font-family: var(--fuente-titular);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Filas con un poco más de aire arriba, abajo y a los lados. La cabecera de
+   columnas toma el mismo relleno lateral para seguir alineada con las filas.
+   Hasta 1024 px la fila ya mide 2.75rem como mínimo (se toca para abrirla),
+   por eso lleva menos relleno vertical: así todas las filas quedan igual de altas. */
+.ranking__lista {
+    --ranking-logo: 2rem;
+    --ranking-relleno-v: 0.625rem;
+    --ranking-relleno-h: var(--e-4);
+}
+
+.ranking__lista .mini-ranking__item {
+    padding: var(--ranking-relleno-v) var(--ranking-relleno-h);
+}
+
+.ranking__lista .ranking__cabecera {
+    padding-inline: var(--ranking-relleno-h);
+}
+
+/* PC: columnas de estadísticas más anchas para que cada dato quede bien separado.
+   La lista y el título se ensanchan un poco para que el nombre no pierda sitio. */
+@media (min-width: 1025px) {
+    .ranking__lista {
+        --ranking-relleno-v: var(--e-3);
+        --ranking-dato: 4.5rem;
+        --ranking-puntos: 4.25rem;
+    }
+
+    .ranking {
+        max-width: 64rem;
+    }
+
+    .ranking__titulo,
+    .ranking__lista,
+    .ranking__leyenda {
+        max-width: 64rem;
+    }
+}
+
+@media (min-width: 701px) {
+    .ranking__lista {
+        --ranking-logo: 2.5rem;
+        --ranking-relleno-h: var(--e-6);
+    }
+
+    .ranking__lista .mini-ranking__nombre {
+        font-size: 1.125rem;
+    }
+
+    .ranking__lista .mini-ranking__puntos {
+        font-size: 1.375rem;
+    }
+}
+
+/* Hover de cada fila: el fondo se tiñe, el logo crece un poco, el nombre se
+   desliza unos píxeles y el total toma el color de acento. Solo con ratón. */
+@media (hover: hover) {
+    .ranking__lista .mini-ranking__item {
+        transition: background-color var(--medio) ease;
+    }
+
+    .ranking__lista .mini-ranking__logo,
+    .ranking__lista .mini-ranking__nombre {
+        transition: transform var(--lento) var(--curva);
+    }
+
+    .ranking__lista .mini-ranking__puntos {
+        transition: color var(--medio) ease;
+    }
+
+    .ranking__lista .mini-ranking__item:hover {
+        background-color: var(--superficie-tinte);
+    }
+
+    .ranking__lista .mini-ranking__item--primero:hover {
+        background-color: var(--acento-tinte);
+    }
+
+    .ranking__lista .mini-ranking__item:hover .mini-ranking__logo {
+        transform: scale(1.12);
+    }
+
+    .ranking__lista .mini-ranking__item:hover .mini-ranking__nombre {
+        transform: translateX(4px);
+    }
+
+    .ranking__lista .mini-ranking__item:hover .mini-ranking__puntos {
+        color: var(--acento);
+    }
+}
+
+.ranking__leyenda {
+    margin-top: var(--e-4);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+}
+
+.ranking__leyenda strong {
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+    .ranking__titulo {
+        max-width: 44rem;
+    }
+
+    .ranking__mini {
+        border-color: var(--linea);
+    }
+
+    .ranking__mini dt {
+        font-family: var(--fuente-titular);
+        font-size: var(--t-xs);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ranking__mini dd {
+        font-weight: 700;
+    }
+}
+
+@media (max-width: 480px) {
+    .ranking__titulo {
+        font-size: var(--t-2xl);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Cartelera
+   ------------------------------------------------------------------------- */
+
+.calendario-contenedor {
+    max-width: var(--ancho);
+    margin-top: 0;
+    padding-bottom: var(--e-6);
+}
+
+.calendario__cabecera {
+    margin-bottom: var(--e-5);
+}
+
+.calendario__mes {
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-3xl);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.calendario__btn {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background-color: var(--superficie);
+    color: var(--tinta);
+    font-size: var(--t-lg);
+    line-height: 1;
+    transition: background-color var(--medio) ease, border-color var(--medio) ease, color var(--medio) ease, transform var(--rapido) ease;
+}
+
+.calendario__btn:hover {
+    border-color: var(--acento);
+    background-color: var(--superficie-tinte);
+    color: var(--acento);
+}
+
+.calendario__btn:active {
+    transform: scale(0.95);
+}
+
+.calendario__btn-icono {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.calendario__dias-semana {
+    margin-bottom: var(--e-2);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+/* Las líneas las dibuja cada celda: si el mes no llena la última semana,
+   el hueco queda en papel en lugar de un bloque gris. */
+.calendario__grid {
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--papel);
+}
+
+.calendario__celda {
+    gap: var(--e-1);
+    padding: var(--e-2);
+    box-shadow: 0 0 0 1px var(--linea);
+    transition: background-color var(--medio) ease;
+}
+
+.calendario__celda:hover {
+    background-color: var(--superficie-tinte);
+}
+
+.calendario__numero,
+.calendario__celda--inactiva {
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.calendario__numero {
+    margin-bottom: var(--e-2);
+}
+
+.calendario__celda--inactiva,
+.calendario__celda--inactiva:hover {
+    align-items: flex-end;
+    background-color: var(--papel);
+    color: var(--tinta-tenue);
+}
+
+.calendario__evento-chip {
+    padding: 0.1875rem 0.4375rem;
+    border-radius: 0.25rem;
+    background-color: var(--acento-tinte);
+    color: var(--acento);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 1024px) {
+    .calendario__grid {
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+    }
+
+    .calendario__celda {
+        border: 1px solid var(--linea);
+        border-radius: var(--radio-sm);
+        box-shadow: none;
+    }
+
+    .calendario__celda--inactiva,
+    .calendario__celda--inactiva:hover {
+        border-color: transparent;
+        background-color: transparent;
+    }
+
+    .calendario__evento-chip {
+        padding: 0.125rem 0.375rem;
+        font-size: var(--t-xs);
+    }
+}
+
+@media (max-width: 700px) {
+    .calendario__mes {
+        font-size: var(--t-2xl);
+    }
+
+    .calendario__btn {
+        border-radius: 50%;
+    }
+
+    .calendario__dias-semana {
+        font-size: var(--t-xs);
+        letter-spacing: 0.04em;
+    }
+
+    .calendario__celda {
+        padding: 0.3rem 0.1rem;
+    }
+
+    .calendario__numero,
+    .calendario__celda--inactiva {
+        font-size: var(--t-md);
+    }
+
+    .calendario__numero {
+        margin-bottom: 0;
+    }
+
+    .calendario__celda--inactiva {
+        align-items: center;
+    }
+
+    .calendario__celda:has(.calendario__evento-chip) {
+        border-color: transparent;
+        background-color: var(--acento-tinte);
+    }
+
+    .calendario__evento-chip {
+        width: 0.375rem;
+        height: 0.375rem;
+        padding: 0;
+        border-radius: 50%;
+        background-color: var(--acento);
+        font-size: 0;
+    }
+}
+
+/* Detalle del día */
+
+.modal__contenido {
+    padding: var(--e-6);
+}
+
+.modal__fecha {
+    margin: 0 0 var(--e-4);
+    padding: 0 var(--e-7) var(--e-3) 0;
+    border-bottom: 1px solid var(--linea);
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.modal__lista-eventos > p {
+    margin: 0;
+    color: var(--tinta-suave);
+}
+
+.evento-detalle {
+    margin-bottom: var(--e-3);
+    padding: var(--e-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-sm);
+    background-color: var(--papel);
+}
+
+.evento-detalle:last-child {
+    margin-bottom: 0;
+}
+
+.evento-detalle h3 {
+    margin: 0 0 var(--e-2);
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+}
+
+.evento-detalle p {
+    margin: 0.125rem 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+}
+
+.evento-detalle strong {
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .modal__contenido {
+        padding: var(--e-6) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom, 0px));
+        border-width: 1px 0 0;
+        border-radius: var(--radio) var(--radio) 0 0;
+        animation: modalSubir var(--lento) var(--curva);
+    }
+
+    .modal__contenido::before {
+        background-color: var(--linea-fuerte);
+    }
+
+    .modal__fecha {
+        font-size: var(--t-xl);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Estadísticas
+   ------------------------------------------------------------------------- */
+
+.estadisticas-contenedor {
+    margin-top: 0;
+    padding-bottom: var(--e-6);
+}
+
+.estadisticas__titulo {
+    margin: 0 0 var(--e-5);
+    color: var(--marca);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-3xl);
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+}
+
+.estadisticas__filtros {
+    gap: var(--e-5);
+    margin-bottom: var(--e-5);
+    padding: var(--e-5);
+}
+
+.estadisticas__filtro-grupo {
+    gap: var(--e-2);
+}
+
+.estadisticas__filtro-grupo label {
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+}
+
+.estadisticas__select {
+    height: 2.75rem;
+    padding: 0 2.5rem 0 var(--e-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-sm);
+    background-color: var(--superficie);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B596F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right var(--e-3) center;
+    background-size: 1.125rem;
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--t-md);
+    font-weight: 400;
+    transition: border-color var(--medio) ease, box-shadow var(--medio) ease;
+}
+
+.estadisticas__select:hover {
+    border-color: var(--tinta-suave);
+}
+
+.estadisticas__select:focus,
+.estadisticas__select:focus-visible {
+    border-color: var(--acento);
+    box-shadow: 0 0 0 3px var(--anillo);
+    outline: none;
+}
+
+/* Marcador de resumen, igual que el de la portada */
+.estadisticas__resumen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: var(--e-5);
+    overflow: hidden;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+}
+
+.estadisticas__card {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--e-2);
+    padding: var(--e-4) var(--e-5);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-align: left;
+}
+
+.estadisticas__card + .estadisticas__card {
+    border-left: 1px solid var(--linea);
+}
+
+.estadisticas__card h3 {
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    line-height: 1.2;
+}
+
+.estadisticas__valor {
+    justify-content: flex-start;
+    min-height: var(--t-cifra);
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-cifra);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+}
+
+.estadisticas__logo {
+    height: 2.75rem;
+}
+
+/* Facultad más sancionada: junto al logo, el nombre y lo que ha perdido.
+   Ocupa el resto de la fila para que un nombre largo se parta a su lado
+   en lugar de bajar debajo del logo. */
+.estadisticas__identidad {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.estadisticas__nombre {
+    color: var(--tinta);
+    font-size: var(--t-lg);
+    line-height: 1.05;
+}
+
+.estadisticas__detalle {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-texto);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.estadisticas__vacio {
+    color: var(--tinta-suave);
+    font-size: var(--t-xl);
+}
+
+/* «Encuentros jugados»: «de 13 programados» junto a la cifra, sobre su base. */
+.estadisticas__identidad--cifra {
+    flex: 0 1 auto;
+    align-self: flex-end;
+    padding-bottom: 0.25rem;
+}
+
+/* Versión corta del detalle («6 enc.»): solo en tablet y móvil. */
+.estadisticas__detalle-corto {
+    display: none;
+}
+
+.estadisticas__graficos {
+    gap: var(--e-5);
+}
+
+.estadisticas__grafico-caja {
+    padding: var(--e-5);
+}
+
+.estadisticas__grafico-titulo {
+    margin: 0 0 var(--e-4);
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+}
+
+/* Cabecera de cada bloque: el título y, a la derecha (o debajo si no cabe),
+   una nota de qué mide o la leyenda. */
+.estadisticas__grafico-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--e-2) var(--e-4);
+    margin-bottom: var(--e-4);
+}
+
+.estadisticas__grafico-cabecera .estadisticas__grafico-titulo {
+    margin: 0;
+}
+
+.estadisticas__grafico-nota {
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    line-height: 1.35;
+}
+
+/* Si los filtros no dejan datos, un aviso ocupa el sitio del gráfico. */
+.estadisticas__grafico-area canvas[hidden],
+.estadisticas__grafico-vacio[hidden] {
+    display: none;
+}
+
+.estadisticas__grafico-vacio {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: var(--e-4);
+    border: 1px dashed var(--linea);
+    border-radius: var(--radio-sm);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    text-align: center;
+}
+
+.estadisticas__h2h-header {
+    margin-bottom: var(--e-4);
+}
+
+.estadisticas__h2h-selectores {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.estadisticas__h2h-selectores .estadisticas__select {
+    height: 2.25rem;
+    padding: 0 2rem 0 0.625rem;
+    background-position: right 0.5rem center;
+    font-size: var(--t-sm);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Los bloques ocupan el ancho de su caja (la hoja de la página los centraba). */
+.estadisticas__grafico-caja {
+    align-items: stretch;
+}
+
+.estadisticas__grafico-caja--full .estadisticas__grafico-area--carrera {
+    height: 20rem;
+}
+
+/* Aviso de un bloque hecho con HTML cuando los filtros no dejan datos. */
+.estadisticas__aviso {
+    margin: 0;
+    padding: var(--e-5) var(--e-4);
+    border: 1px dashed var(--linea);
+    border-radius: var(--radio-sm);
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    text-align: center;
+}
+
+.estadisticas__aviso[hidden],
+.estadisticas__mapa[hidden],
+.estadisticas__sanciones[hidden] {
+    display: none;
+}
+
+/* Texto solo para lectores de pantalla. */
+.estadisticas__oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Logo y nombre de una facultad dentro de los bloques. */
+.estadisticas__facultad {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-width: 0;
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-md);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.1;
+    text-transform: none;
+}
+
+.estadisticas__facultad-logo {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+}
+
+.estadisticas__facultad-nombre {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* La facultad destacada: una marca lima delante del nombre. */
+.estadisticas__mapa-fila--destacada .estadisticas__facultad::before,
+.estadisticas__sancion--destacada .estadisticas__facultad::before {
+    content: "";
+    flex: none;
+    width: 0.375rem;
+    height: 1.75rem;
+    border-radius: 2px;
+    background-color: var(--vivo);
+    box-shadow: inset 0 0 0 1px rgb(23 22 43 / 25%);
+}
+
+/* Escala del mapa: un solo tono, más oscuro cuantos más puntos. */
+.estadisticas__nivel-0 { background-color: transparent; color: var(--tinta-tenue); }
+.estadisticas__nivel-1 { background-color: #D9D5F8; color: var(--tinta); }
+.estadisticas__nivel-2 { background-color: #A9A0EC; color: var(--tinta); }
+.estadisticas__nivel-3 { background-color: #6E62DC; color: #FFFFFF; }
+.estadisticas__nivel-4 { background-color: var(--acento); color: #FFFFFF; }
+
+.estadisticas__escala {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+}
+
+.estadisticas__escala-texto {
+    margin-right: var(--e-2);
+}
+
+.estadisticas__escala-paso {
+    min-width: 2.25rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+/* Mapa de puntos: facultades por disciplina */
+.estadisticas__mapa-marco {
+    overflow-x: auto;
+}
+
+.estadisticas__mapa {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.estadisticas__mapa th {
+    overflow: hidden;
+    padding: 0 0.25rem 0.375rem;
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Un nombre de deporte largo («Tenis de mesa») pasa a dos líneas en lugar de cortarse. */
+.estadisticas__mapa thead th {
+    vertical-align: bottom;
+    white-space: normal;
+}
+
+.estadisticas__mapa thead th:first-child {
+    width: 8.5rem;
+    text-align: left;
+}
+
+.estadisticas__mapa thead .estadisticas__mapa-total {
+    width: 4.5rem;
+    text-align: right;
+}
+
+.estadisticas__mapa-corto {
+    display: none;
+}
+
+.estadisticas__mapa tbody th {
+    padding: 0 var(--e-3) 0 0;
+    text-align: left;
+    white-space: normal;
+}
+
+.estadisticas__mapa td {
+    height: 2.5rem;
+    border-radius: 4px;
+    font-family: var(--fuente-titular);
+    font-size: var(--t-md);
+    font-weight: 700;
+    text-align: center;
+}
+
+.estadisticas__mapa td.estadisticas__mapa-total {
+    padding-left: var(--e-3);
+    color: var(--tinta);
+    font-size: var(--t-lg);
+    text-align: right;
+}
+
+.estadisticas__mapa-fila--destacada td.estadisticas__mapa-total {
+    color: var(--acento);
+}
+
+.estadisticas__mapa-pie {
+    margin: var(--e-3) 0 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+}
+
+/* Quién pierde puntos: lo perdido por cada facultad y su última sanción */
+.estadisticas__sanciones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.estadisticas__sancion {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    gap: 0.25rem var(--e-3);
+    padding: var(--e-3) 0;
+    border-top: 1px solid var(--linea);
+}
+
+.estadisticas__sancion:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.estadisticas__sancion-barra {
+    grid-column: 2;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #F1EEF4;
+}
+
+.estadisticas__sancion-barra i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: #B8324B;
+}
+
+.estadisticas__sancion-puntos {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+}
+
+.estadisticas__sancion-detalle {
+    grid-column: 2 / 4;
+    color: var(--tinta-suave);
+    font-size: var(--t-xs);
+    line-height: 1.35;
+}
+
+.estadisticas__sin-corte {
+    white-space: nowrap;
+}
+
+/* Frente a frente: los dos totales arriba y una barra enfrentada por disciplina */
+.estadisticas__h2h-selectores {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--e-2);
+    margin-bottom: var(--e-4);
+}
+
+.estadisticas__h2h-selectores .estadisticas__select {
+    width: 100%;
+    min-width: 0;
+}
+
+.estadisticas__h2h-equipos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e-3);
+    margin-bottom: var(--e-4);
+}
+
+.estadisticas__h2h-lado {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-width: 0;
+}
+
+.estadisticas__h2h-lado--b {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+.estadisticas__h2h-lado--b .estadisticas__facultad {
+    flex-direction: row-reverse;
+}
+
+.estadisticas__h2h-total {
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-2xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.estadisticas__h2h-vs {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.estadisticas__h2h-visual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 2rem;
+}
+
+.estadisticas__h2h-deporte {
+    color: var(--tinta-suave);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.estadisticas__h2h-barra {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-width: 0;
+    color: var(--tinta);
+    font-family: var(--fuente-titular);
+    font-size: var(--t-md);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.estadisticas__h2h-barra--a {
+    flex-direction: row-reverse;
+}
+
+.estadisticas__h2h-barra i {
+    display: block;
+    height: 0.75rem;
+    min-width: 2px;
+}
+
+.estadisticas__h2h-barra--a i {
+    border-radius: 4px 0 0 4px;
+    background-color: var(--acento);
+}
+
+.estadisticas__h2h-barra--b i {
+    border-radius: 0 4px 4px 0;
+    background-color: #8F86E3;
+}
+
+.estadisticas__h2h-cero {
+    color: var(--tinta-suave);
+    font-weight: 600;
+}
+
+.estadisticas__h2h-resumen {
+    margin: var(--e-4) 0 0;
+    color: var(--tinta-suave);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+}
+
+.estadisticas__clave {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.25rem;
+    border-radius: 2px;
+    vertical-align: -0.0625rem;
+}
+
+.estadisticas__clave--a {
+    background-color: var(--acento);
+}
+
+.estadisticas__clave--b {
+    background-color: #8F86E3;
+}
+
+/* En tablet y móvil la tarjeta «Facultad más sancionada» queda a la altura de
+   las otras dos: el logo y los puntos perdidos (el nombre sigue en el texto
+   alternativo del logo y al pasar el ratón). Sin logo se ve el nombre. */
+@media (max-width: 800px) {
+    .estadisticas__nombre,
+    .estadisticas__detalle-extra {
+        display: none;
+    }
+
+    .estadisticas__identidad--sin-logo .estadisticas__nombre {
+        display: block;
+        font-size: var(--t-md);
+    }
+
+    .estadisticas__detalle {
+        color: var(--tinta);
+        font-family: var(--fuente-titular);
+        font-size: var(--t-md);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .estadisticas__vacio {
+        font-size: var(--t-md);
+    }
+
+    .estadisticas__detalle-corto {
+        display: inline;
+    }
+}
+
+/* En el móvil el mapa abrevia los deportes («FÚT») y aprieta las columnas. */
+@media (max-width: 640px) {
+    .estadisticas__mapa-largo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .estadisticas__mapa-corto {
+        display: inline;
+    }
+
+    .estadisticas__mapa th {
+        padding-inline: 0;
+        letter-spacing: 0.02em;
+    }
+
+    .estadisticas__mapa thead th:first-child {
+        width: 5rem;
+    }
+
+    .estadisticas__mapa thead .estadisticas__mapa-total {
+        width: 2.5rem;
+    }
+
+    .estadisticas__mapa tbody th {
+        padding-right: var(--e-2);
+    }
+
+    .estadisticas__mapa .estadisticas__facultad {
+        gap: 0.25rem;
+        font-size: var(--t-sm);
+    }
+
+    .estadisticas__mapa .estadisticas__facultad-logo {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    .estadisticas__mapa td {
+        height: 2.25rem;
+        font-size: var(--t-sm);
+    }
+
+    .estadisticas__mapa td.estadisticas__mapa-total {
+        padding-left: var(--e-2);
+        font-size: var(--t-md);
+    }
+
+    .estadisticas__sancion {
+        grid-template-columns: 4.75rem minmax(0, 1fr) 2.5rem;
+    }
+
+    .estadisticas__sancion .estadisticas__facultad {
+        gap: 0.25rem;
+        font-size: var(--t-sm);
+    }
+
+    .estadisticas__sancion .estadisticas__facultad-logo {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    /* La marca de la destacada, más fina, para que el nombre no se parta. */
+    .estadisticas__mapa-fila--destacada .estadisticas__facultad::before,
+    .estadisticas__sancion--destacada .estadisticas__facultad::before {
+        width: 0.25rem;
+        height: 1.375rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .estadisticas__titulo {
+        margin-bottom: var(--e-4);
+        font-size: var(--t-2xl);
+    }
+
+    .estadisticas__grafico-caja--full .estadisticas__grafico-area--carrera {
+        height: 16rem;
+    }
+
+    .estadisticas__h2h-visual {
+        grid-template-columns: minmax(0, 1fr) 4.25rem minmax(0, 1fr);
+    }
+
+    .estadisticas__h2h-total {
+        font-size: var(--t-xl);
+    }
+
+    .estadisticas__filtros {
+        gap: var(--e-4);
+        margin-bottom: var(--e-4);
+        padding: var(--e-4);
+    }
+
+    .estadisticas__resumen {
+        margin-bottom: var(--e-4);
+    }
+
+    .estadisticas__card {
+        padding: var(--e-3);
+    }
+
+    .estadisticas__card h3 {
+        font-size: var(--t-xs);
+    }
+
+    .estadisticas__valor {
+        min-height: var(--t-2xl);
+        font-size: var(--t-2xl);
+    }
+
+    .estadisticas__logo {
+        height: 2.25rem;
+    }
+
+    .estadisticas__graficos {
+        gap: var(--e-4);
+    }
+
+    .estadisticas__grafico-caja {
+        padding: var(--e-4);
+    }
+
+    .estadisticas__grafico-titulo {
+        margin-bottom: var(--e-3);
+        font-size: var(--t-md);
+    }
+
+    .estadisticas__grafico-cabecera {
+        margin-bottom: var(--e-3);
+    }
+
+    .estadisticas__h2h-selectores .estadisticas__select {
+        padding-inline: 0.5rem 1.75rem;
+    }
+}
+
+/* En pantallas muy estrechas cada tarjeta del resumen pone la cifra o el logo
+   arriba y el detalle debajo, para que nada se salga de su columna; el mapa
+   deja solo el nombre de cada facultad para dar sitio a las cifras. */
+@media (max-width: 360px) {
+    .estadisticas__mapa thead th:first-child {
+        width: 4rem;
+    }
+
+    .estadisticas__mapa thead .estadisticas__mapa-total {
+        width: 2.25rem;
+    }
+
+    .estadisticas__mapa .estadisticas__facultad {
+        font-size: var(--t-xs);
+    }
+
+    .estadisticas__mapa .estadisticas__facultad-nombre {
+        overflow-wrap: break-word;
+    }
+
+    .estadisticas__mapa .estadisticas__facultad-logo {
+        display: none;
+    }
+
+    .estadisticas__valor {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .estadisticas__identidad,
+    .estadisticas__identidad--cifra {
+        flex: 0 1 auto;
+        align-self: flex-start;
+        padding-bottom: 0;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Movimiento reducido: los estados finales se aplican sin animación
+   ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-delay: 0ms !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
+}

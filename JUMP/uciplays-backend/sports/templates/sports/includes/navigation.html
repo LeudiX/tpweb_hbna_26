@@ -1,0 +1,54 @@
+    <!-- HEADER (Navegación) -->
+    <header class="header">
+        <div class="header__container">
+            <a class="header__brand" href="index.html" aria-label="JUMP, ir al inicio">
+                <img class="header__logo header__logo--light" src="/assets/Logo/JUMP_logo oscuro.png" alt="">
+                <span class="header__lema">Sistema de gestión deportivo</span>
+            </a>
+
+            <nav class="header__nav" aria-label="Navegación principal">
+                <ul class="header__nav-list">
+                    <li class="header__nav-item">
+                        <a class="header__nav-link{% if pagina_activa == 'index' %} header__nav-link--active{% endif %}" href="index.html"{% if pagina_activa == 'index' %} aria-current="page"{% endif %}>Inicio</a>
+                    </li>
+                    <li class="header__nav-item">
+                        <a class="header__nav-link{% if pagina_activa == 'ranking' %} header__nav-link--active{% endif %}" href="ranking.html"{% if pagina_activa == 'ranking' %} aria-current="page"{% endif %}>Ranking</a>
+                    </li>
+                    <li class="header__nav-item">
+                        <a class="header__nav-link{% if pagina_activa == 'cartelera' %} header__nav-link--active{% endif %}" href="cartelera.html"{% if pagina_activa == 'cartelera' %} aria-current="page"{% endif %}>Cartelera</a>
+                    </li>
+                    <li class="header__nav-item">
+                        <a class="header__nav-link{% if pagina_activa == 'estadisticas' %} header__nav-link--active{% endif %}" href="estadisticas.html"{% if pagina_activa == 'estadisticas' %} aria-current="page"{% endif %}>Estadísticas</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <a class="header__admin-link" href="acceso-administracion.html">
+                <span class="header__admin-label">Administración</span>
+                <span class="header__admin-icon" aria-hidden="true">
+                    <svg class="header__admin-icon-svg" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </a>
+        </div>
+    </header>
+
+    <nav class="mobile-bottom-nav" aria-label="Navegación principal">
+        <a class="mobile-bottom-nav__link" href="index.html" aria-label="Inicio"{% if pagina_activa == 'index' %} aria-current="page"{% endif %} title="Inicio">
+            <svg class="mobile-bottom-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+            <span class="mobile-bottom-nav__texto" aria-hidden="true">Inicio</span>
+        </a>
+        <a class="mobile-bottom-nav__link" href="ranking.html" aria-label="Ranking"{% if pagina_activa == 'ranking' %} aria-current="page"{% endif %} title="Ranking">
+            <svg class="mobile-bottom-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v2a4 4 0 0 0 4 4m7-6h3v2a4 4 0 0 1-4 4m-3 1v4m-4 3h8m-7-3h6"/></svg>
+            <span class="mobile-bottom-nav__texto" aria-hidden="true">Ranking</span>
+        </a>
+        <a class="mobile-bottom-nav__link" href="cartelera.html" aria-label="Cartelera"{% if pagina_activa == 'cartelera' %} aria-current="page"{% endif %} title="Cartelera">
+            <svg class="mobile-bottom-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 4h2m4 0h2m-8 4h2"/></svg>
+            <span class="mobile-bottom-nav__texto" aria-hidden="true">Cartelera</span>
+        </a>
+        <a class="mobile-bottom-nav__link" href="estadisticas.html" aria-label="Estadísticas"{% if pagina_activa == 'estadisticas' %} aria-current="page"{% endif %} title="Estadísticas">
+            <svg class="mobile-bottom-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9v-8"/></svg>
+            <span class="mobile-bottom-nav__texto" aria-hidden="true">Estadísticas</span>
+        </a>
+    </nav>
