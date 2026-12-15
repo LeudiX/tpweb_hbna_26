@@ -1,6 +1,14 @@
 import { useState } from "react";
 import {  Link } from "react-router-dom";
+
+// Font Awesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faRightToBracket } from "@fortawesome/free-solid-svg-icons";
+
+// Estilos
 import "./navbar.css";
+
+// Componentes
 import Logo from "../logo/Logo";
 
 {/* Enlaces de navegación, array con los datos de cada enlace */}
@@ -45,6 +53,12 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
+
+          {/* Botón de Inicio de Sesión */}
+          <Link to="/login" className="enlace enlace-login" onClick={closeMenu}>
+            <FontAwesomeIcon icon={faRightToBracket} />
+            Iniciar sesión
+          </Link>
         </nav>
       </div>
     </header>
