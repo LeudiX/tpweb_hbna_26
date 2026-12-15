@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Cargar variables de entorno (para local)
+# Cargar variables de entorno (para local) desde la carpeta raíz al archivo .env
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -14,7 +14,7 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-3fm%%w8758o%$**xz8fobm#ch9w&6&pshqtk*pk%0k+w+8)7d)')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 # os.getenv('DEBUG', 'False') == 'True'
 
 # ALLOWED_HOSTS configurado dinámicamente:
@@ -88,13 +88,31 @@ TEMPLATES = [
 WSGI_APPLICATION = 'backend_portal.wsgi.application'
 
 # Database - Configuración para Supabase / Local
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.getenv('DATABASE_URL'),
-        conn_max_age=0,
-        ssl_require=True
-    )
-}
+# Toma la variable de entorno con nombre DATABASE_URL
+DATABASE_URL = os.getenv('DATABASE_URL')
+
+# Si DATABASE_URL es la que está configurada aplicamos la lógica esta
+if DATABASE_URL:
+    # Producción / Supabase / cuando DATABASE_URL está definida
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=0,
+            ssl_require=True
+        )
+    }
+else:
+    # Desarrollo local con PostgreSQL (cuando DATABASE_URL está comentada)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', 'portal_fti_db'),
+            'USER': os.getenv('DB_USER', 'jmugarte'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -136,10 +154,11 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^https://.*\.vercel\.app$",
 ]
 
-# Usuario personalizado
+# Usuario personalizado, es decir, que no se usa el modelo por defecto de Django, sino uno propio definido en la app 'usuarios'.
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
-# REST Framework
+# Configuración de la API REST Framework
+# REST Framework con Simple JWT para los tokens de autenticación, los permisos con IsAuthenticated y la paginación de resultados con PageNumberPagination 6.
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -148,18 +167,18 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 6,
+    'PAGE_SIZE': 6, 
 }
 
 # JWT
 from datetime import timedelta
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-    'ROTATE_REFRESH_TOKENS': False,
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60), # Token de acceso válido por 60 minutos
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1), # Token de refresco válido por 1 día
+    'ROTATE_REFRESH_TOKENS': False, # No rotar tokens de refresco
     'BLACKLIST_AFTER_ROTATION': True,
-    'UPDATE_LAST_LOGIN': False,
-    'USER_ID_FIELD': 'ci',     
+    'UPDATE_LAST_LOGIN': False, 
+    'USER_ID_FIELD': 'ci',     # Campo de identificación del usuario (ci)
     'USER_ID_CLAIM': 'ci',     
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
@@ -168,14 +187,14 @@ SIMPLE_JWT = {
     'ISSUER': None,
     'JWK_URL': None,
     'LEEWAY': 0,
-    'AUTH_HEADER_TYPES': ('Bearer',),
+    'AUTH_HEADER_TYPES': ('Bearer',), # Tipos de encabezado de autenticación permitidos Bearer
     'AUTH_HEADER_NAME': 'HTTP_AUTHORIZATION',
     'USER_AUTHENTICATION_RULE': 'rest_framework_simplejwt.authentication.default_user_authentication_rule',
 }
 
 # Archivos multimedia (Para desarrollo local)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media') # Desde el directorio raíz del proyecto, se crea la carpeta 'media' para almacenar los archivos subidos por los usuarios.
 
 SESSION_COOKIE_SAMESITE = 'None'
 CSRF_COOKIE_SAMESITE = 'None'

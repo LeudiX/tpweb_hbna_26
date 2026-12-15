@@ -192,3 +192,13 @@ enviroment_portal/
 # Node / Frontend
 node_modules/
 client_portal/node_modules/
+node_modules/
+dist/
+
+# OpenCode / Agentes de IA
+AGENTS.md
+opencode.json
+opencode.jsonc
+.opencode/
+
+eq-portal/docs/
