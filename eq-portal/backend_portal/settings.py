@@ -1,27 +1,46 @@
 from pathlib import Path
 import os
-
-# Para tener la confs de la BD segura y no se vea la contraseña
+import dj_database_url
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# Cargar variables de entorno (para local) desde la carpeta raíz al archivo .env
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3fm%%w8758o%$**xz8fobm#ch9w&6&pshqtk*pk%0k+w+8)7d)'
+# En Vercel, esto se leerá de las Environment Variables
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-3fm%%w8758o%$**xz8fobm#ch9w&6&pshqtk*pk%0k+w+8)7d)')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS configurado dinámicamente:
+# Lee desde variable de entorno o usa fallback con subdominios de Vercel y localhost
+raw_hosts = os.getenv("ALLOWED_HOSTS", "")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in raw_hosts.split(",")
+    if host.strip()
+] or [
+    ".vercel.app",
+    "localhost",
+    "127.0.0.1",
+]
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app', 'https://fti-hvr5q14v3-jmugarte04-4427s-projects.vercel.app']
 
+CORS_ALLOW_METHODS = [
+    "DELETE",
+    "GET",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PUT",
+]
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -39,14 +58,14 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', # WhiteNoise para archivos estáticos
+    'corsheaders.middleware.CorsMiddleware', 
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
 ]
 
 ROOT_URLCONF = 'backend_portal.urls'
@@ -68,109 +87,99 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'backend_portal.wsgi.application'
 
+# Database - Configuración para Supabase / Local
+# Toma la variable de entorno con nombre DATABASE_URL
+DATABASE_URL = os.getenv('DATABASE_URL')
 
-# Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
-#Cargar las variables de entorno del archivo .env
-load_dotenv()
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
+# Si DATABASE_URL es la que está configurada aplicamos la lógica esta
+if DATABASE_URL:
+    # Producción / Supabase / cuando DATABASE_URL está definida
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=0,
+            ssl_require=True
+        )
     }
-}
+else:
+    # Desarrollo local con PostgreSQL (cuando DATABASE_URL está comentada)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DB_NAME', 'portal_fti_db'),
+            'USER': os.getenv('DB_USER', 'jmugarte'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+        }
+    }
 
 # Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-
 # Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
-
 LANGUAGE_CODE = 'es'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-STATIC_URL = 'static/'
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+# Configuración de WhiteNoise para producción (Django 4.2+)
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
 
-# URLS del Frontend para que Django reconozca y deje hacer peticiones (Client)
+# Email (Usando consola para evitar bloqueos en producción por ahora)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# CORS (Permitir localhost y cualquier dominio de Vercel)
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
+]
 
-# Esto es para que Django reconozca al modelo Usuario como user
-# Poder Heredar los ajustes de seguridad y demás, ya que él crea una tabla por defecto
+# Usuario personalizado, es decir, que no se usa el modelo por defecto de Django, sino uno propio definido en la app 'usuarios'.
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
-# Para las validaciones de sign in cuando el usuario vaya a ingresar a una url
-# Además de del paginador por defecto que trae Rest Fremwork
+# Configuración de la API REST Framework
+# REST Framework con Simple JWT para los tokens de autenticación, los permisos con IsAuthenticated y la paginación de resultados con PageNumberPagination 6.
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        # Clase por defecto para usar Simple JWT para la autenticación
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
-
-    # Para que todas las rutas sean protegidas y tenga que usar Token
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 6,
+    'PAGE_SIZE': 6, 
 }
 
+# JWT
 from datetime import timedelta
-
-# Configuraciones para JWT
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60), # El token dura 1 hora
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),    # El refresh dura 1 día
-    'ROTATE_REFRESH_TOKENS': False,
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60), # Token de acceso válido por 60 minutos
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1), # Token de refresco válido por 1 día
+    'ROTATE_REFRESH_TOKENS': False, # No rotar tokens de refresco
     'BLACKLIST_AFTER_ROTATION': True,
-    'UPDATE_LAST_LOGIN': False,
-
-    # Para que el JWT reconozca como id al campo ci
-    'USER_ID_FIELD': 'ci',     
+    'UPDATE_LAST_LOGIN': False, 
+    'USER_ID_FIELD': 'ci',     # Campo de identificación del usuario (ci)
     'USER_ID_CLAIM': 'ci',     
-    
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
     'VERIFYING_KEY': None,
@@ -178,12 +187,16 @@ SIMPLE_JWT = {
     'ISSUER': None,
     'JWK_URL': None,
     'LEEWAY': 0,
-
-    'AUTH_HEADER_TYPES': ('Bearer',),
+    'AUTH_HEADER_TYPES': ('Bearer',), # Tipos de encabezado de autenticación permitidos Bearer
     'AUTH_HEADER_NAME': 'HTTP_AUTHORIZATION',
     'USER_AUTHENTICATION_RULE': 'rest_framework_simplejwt.authentication.default_user_authentication_rule',
 }
 
-# Para guardar los archivos multimedia en ese directorio
+# Archivos multimedia (Para desarrollo local)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media') # Desde el directorio raíz del proyecto, se crea la carpeta 'media' para almacenar los archivos subidos por los usuarios.
+
+SESSION_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True

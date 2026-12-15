@@ -3,7 +3,7 @@ import axios from 'axios';
 // Creamos una instancia personalizada de Axios para tener la url base de la api la comunicación entre el servidor y el client
 const apiClient = axios.create({
   // Aquí ponemos la URL base de la api para no repetir la url. 
-  baseURL: 'http://localhost:8000/api', 
+  baseURL: 'http://localhost:8000/api',
   timeout: 10000, // Si el servidor tarda más de 10 segundos, cancela la petición
   headers: {
     'Content-Type': 'application/json', // Decidmos qué tipo de formtato (JSON) tiene el cuerpo de la petición o la respuesta de la api axios
@@ -20,6 +20,16 @@ apiClient.interceptors.request.use(
 
     // Obtenemos la información del token que está en el localStorage con la clave access_token
     const token = localStorage.getItem('access_token');
+
+    // Si es una petición de lectura (GET) a rutas públicas, NO enviamos token.
+    // Esto evita que un token vencido bloquee la vista pública.
+    const esRutaPublica = config.url.includes('/noticias/noticias/') 
+                          || config.url.includes('/noticias/eventos/') 
+                          || config.url.includes('/institucional/');
+    
+    if (config.method === 'get' && esRutaPublica) {
+      return config;
+    }
 
     // Si el token ha guardado el Token
     if (token) {
