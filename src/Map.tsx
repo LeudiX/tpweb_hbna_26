@@ -67,7 +67,7 @@ export default function CampusMap({
       maxBoundsViscosity: 0.8,
     }).setView(CAMPUS, small ? 15 : 16);
     map.current = m;
-    L.imageOverlay("/campus.svg", CAMPUS_BOUNDS, {
+    L.imageOverlay(`${import.meta.env.BASE_URL}campus.svg`, CAMPUS_BOUNDS, {
       opacity: 1,
       pane: "tilePane",
       zIndex: 0,
@@ -150,7 +150,7 @@ export default function CampusMap({
     });
     L.marker(start, {
       icon: userIcon,
-      title: "Punto de partida de demostración",
+      title: "Punto de partida",
       keyboard: false,
     }).addTo(group);
   }, [items, selected, start, small]);
@@ -237,7 +237,7 @@ export default function CampusMap({
                   setLayersOpen(false);
                 }}
               >
-                Campus ilustrado <span>Esquema de demostración</span>
+                Campus ilustrado <span>Vista del campus</span>
               </button>
             </div>
           ) : null}
@@ -285,7 +285,7 @@ export default function CampusMap({
             © OpenStreetMap
           </a>
         ) : (
-          <span>Esquema ilustrativo · posiciones aproximadas</span>
+          <span>Campus UCI · posiciones aproximadas</span>
         )}
       </div>
     </div>

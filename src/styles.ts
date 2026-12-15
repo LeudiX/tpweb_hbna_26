@@ -33,9 +33,7 @@ const recipes: Record<string, string> = {
   "desktop-nav":
     "flex gap-[30px] items-center h-full text-[13px] [color:#777] [&_a]:flex [&_a]:items-center [&_a]:h-full [&_a]:[border-bottom:2px_solid_transparent] [&_a.active]:[color:#111] [&_a.active]:[border-bottom-color:#111] [@media(max-width:_1000px)]:gap-[19px] [@media(max-width:_700px)]:hidden",
   "header-account":
-    "flex items-center gap-[16px] [@media(max-width:_700px)]:gap-[10px] [@media(max-width:_700px)]:[&_>_.demo-tag]:text-[8px] [@media(max-width:_700px)]:[&_>_.demo-tag]:[padding:3px_5px]",
-  "demo-tag":
-    "text-[10px] font-medium [padding:4px_7px] [border:1px_solid_#e7e7e7] [color:#777] rounded-[5px] tracking-[0.3px] leading-[1.3]",
+    "flex items-center gap-[16px] [@media(max-width:_700px)]:gap-[10px]",
   "account-button":
     "flex items-center gap-[9px] [@media(max-width:_700px)]:[&_.avatar]:w-[30px] [@media(max-width:_700px)]:[&_.avatar]:h-[30px] [@media(max-width:_700px)]:[&_.avatar]:text-[10px]",
   avatar:
@@ -67,7 +65,7 @@ const recipes: Record<string, string> = {
   drawer:
     "h-full w-[365px] bg-white [box-shadow:5px_0_20px_#0000000a] [padding:21px_22px_15px] flex flex-col [animation:slide-in_0.2s] [@media(max-width:_700px)]:w-[min(85vw,_355px)] [@media(max-width:_700px)]:[padding:17px_17px_13px] [@media(max-width:_700px)]:[&_.search-box]:[padding:0_9px] [@media(max-width:_700px)]:[&_.search-box]:min-h-[38px] [@media(max-width:_700px)]:[&_.search-box_input]:text-[12px]",
   "drawer-heading":
-    "flex gap-[10px] items-center mb-[16px] [&_h2]:text-[20px] [&_h2]:m-0 [&_h2]:font-medium [&_.icon-button]:w-[25px] [&_.demo-tag]:ml-auto [@media(max-width:_700px)]:mb-[15px] [@media(max-width:_700px)]:[&_h2]:text-[18px]",
+    "flex gap-[10px] items-center mb-[16px] [&_h2]:text-[20px] [&_h2]:m-0 [&_h2]:font-medium [&_.icon-button]:w-[25px] [@media(max-width:_700px)]:mb-[15px] [@media(max-width:_700px)]:[&_h2]:text-[18px]",
   "drawer-results":
     "overflow-y-auto min-h-[80px] mt-[15px] pr-[2px] [&_>_.empty]:[padding:20px] [@media(max-width:_700px)]:mt-[13px]",
   "drawer-section":
@@ -236,7 +234,7 @@ const recipes: Record<string, string> = {
     "[border:1px_solid_#e5e5e5] rounded-[9px] [padding:18px] [margin:12px_0] [&_>_div]:flex [&_>_div]:justify-between [&_>_div]:items-center [&_>_div]:gap-[12px] [&_h3]:text-[14px] [&_h3]:m-0 [&_>_p]:text-[12px] [&_>_p]:[color:#777] [&_>_p]:[margin:12px_0] [&_>_small]:text-[10px] [&_>_small]:[color:#999] [@media(max-width:_700px)]:[padding:15px] [@media(max-width:_700px)]:[&_h3]:text-[13px] [@media(max-width:_700px)]:[&_>_div]:items-start [@media(max-width:_700px)]:[&_.badge]:text-[8px] [@media(max-width:_700px)]:[&_>_p]:text-[11px]",
   "request-response":
     "mt-[15px] [background:#f7f7f7] rounded-[6px] [padding:12px] text-[12px] [color:#737373] leading-[1.7] [&_>_p]:[margin:9px_0_0] [@media(max-width:_700px)]:text-[11px] [@media(max-width:_700px)]:[padding:10px]",
-  "demo-settings":
+  "account-settings":
     "[border-top:1px_solid_#eee] pt-[25px] mt-[35px] [&_h3]:text-[14px] [&_p]:text-[12px] [&_p]:[color:#888] [@media(max-width:_700px)]:[&_.inline-actions]:gap-[15px] [@media(max-width:_700px)]:[&_.button]:text-[11px] [@media(max-width:_700px)]:[&_.text-button]:text-[11px]",
   "login-page":
     "max-w-[520px] [@media(max-width:_700px)]:[padding:22px_20px_55px] [@media(max-width:_700px)]:max-w-[440px]",
@@ -245,8 +243,6 @@ const recipes: Record<string, string> = {
   "password-field":
     "relative [&_input]:pr-[70px] [&_button]:absolute [&_button]:right-[13px] [&_button]:top-[0] [&_button]:h-full [&_button]:text-[10px] [&_button]:border-0 [&_button]:bg-none [&_button]:[color:#888]",
   forgot: "flex [margin:14px_auto]",
-  "demo-login":
-    "[border-top:1px_solid_#eee] mt-[23px] pt-[23px] [&_p]:text-[11px] [&_p]:[color:#888] [&_p]:leading-[1.7] [&_>_div]:grid [&_>_div]:gap-[9px] [&_>_div]:[margin:14px_0] [&_>_div_>_.button]:text-[12px] [&_>_div_>_.button]:justify-start [&_>_div_>_.button_>_svg:last-child]:ml-auto [&_>_small]:block [&_>_small]:text-[10px] [&_>_small]:leading-[1.8] [&_>_small]:[color:#999]",
   "route-panel":
     "absolute top-[25px] left-[25px] bottom-[25px] overflow-auto max-h-[calc(100%_-_50px)] bg-white [border:1px_solid_#e4e4e4] rounded-[10px] w-[345px] [padding:25px] z-[500] [box-shadow:0_5px_30px_#0001] [scrollbar-width:thin] [&_.back-link]:mb-[20px] [&_h1]:text-[25px] [&_h1]:tracking-[-0.8px] [&_h1]:mb-[23px] [&_>_label]:text-[11px] [&_>_label]:[color:#777] [&_>_label]:mt-[14px] [&_>_.field-hint]:text-[10px] [@media(max-width:_700px)]:order-[1] [@media(max-width:_700px)]:relative [@media(max-width:_700px)]:top-[auto] [@media(max-width:_700px)]:left-[auto] [@media(max-width:_700px)]:bottom-[auto] [@media(max-width:_700px)]:max-h-[none] [@media(max-width:_700px)]:w-full [@media(max-width:_700px)]:border-0 [@media(max-width:_700px)]:[box-shadow:none] [@media(max-width:_700px)]:[padding:22px_22px_35px] [@media(max-width:_700px)]:rounded-none [@media(max-width:_700px)]:overflow-visible [@media(max-width:_700px)]:z-[450] [@media(max-width:_700px)]:[&_h1]:text-[23px] [@media(max-width:_700px)]:[&_h1]:mb-[20px] [@media(max-width:_700px)]:[&_.back-link]:mb-[17px] [@media(max-width:_700px)]:[&_.modal-actions]:flex-row [@media(max-width:_700px)]:[&_label]:text-[12px] [@media(max-width:_700px)]:[&_>_.field-hint]:text-[11px] [@media(max-width:_700px)]:[&_.button]:text-[13px]",
   "route-input":

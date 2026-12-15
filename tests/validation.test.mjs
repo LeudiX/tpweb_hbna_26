@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
-let schemas, seed;
+let schemas;
+const catalog = [
+  { id: "docencia", name: "Docencia" },
+  { id: "servicios", name: "Servicios" },
+];
 const asModule = (source) =>
   `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
 const compile = (source) =>
@@ -25,13 +29,12 @@ before(async () => {
     .replaceAll('"./model"', JSON.stringify(model))
     .replaceAll('"zod"', JSON.stringify(import.meta.resolve("zod")));
   schemas = await import(asModule(source));
-  ({ seed } = await import(model));
 });
 const point = { lat: "22.988", lng: "-82.4655" };
 const location = () => ({
   ...point,
   name: "Nueva localización",
-  category: seed.categories[0].id,
+  category: catalog[0].id,
   description: "Descripción válida",
 });
 const event = () => ({
@@ -45,7 +48,7 @@ const event = () => ({
 });
 
 test("eventos: campos obligatorios, límites y fechas válidas en orden", () => {
-  const schema = schemas.eventSchema(seed.categories);
+  const schema = schemas.eventSchema(catalog);
   assert.equal(schema.safeParse(event()).success, true);
   for (const field of ["name", "description", "organizer", "start", "end"]) {
     assert.equal(
@@ -65,13 +68,13 @@ test("eventos: campos obligatorios, límites y fechas válidas en orden", () => 
 
 test("ubicaciones: rechaza coordenadas vacías, no finitas y fuera del campus en los tres formularios", () => {
   const inputs = [
-    [schemas.eventSchema(seed.categories), event()],
+    [schemas.eventSchema(catalog), event()],
     [
-      schemas.requestSchema(seed.categories),
+      schemas.requestSchema(catalog),
       { ...location(), reason: "Ayuda a encontrar el lugar" },
     ],
     [
-      schemas.locationSchema(seed.categories),
+      schemas.locationSchema(catalog),
       { ...location(), official: true, address: "" },
     ],
   ];
@@ -96,18 +99,17 @@ test("ubicaciones: rechaza coordenadas vacías, no finitas y fuera del campus en
 });
 
 test("categorías: normaliza espacios, mayúsculas y acentos; permite editar la categoría actual", () => {
-  const existing = seed.categories[0];
+  const existing = catalog[0];
   const input = {
     name: `  ${existing.name.toUpperCase()}  `,
     description: "Descripción",
   };
   assert.equal(
-    schemas.categorySchema(seed.categories).safeParse(input).success,
+    schemas.categorySchema(catalog).safeParse(input).success,
     false,
   );
   assert.equal(
-    schemas.categorySchema(seed.categories, existing.id).safeParse(input)
-      .success,
+    schemas.categorySchema(catalog, existing.id).safeParse(input).success,
     true,
   );
   const categories = [{ ...existing, name: "Educación" }];
@@ -138,7 +140,7 @@ test("reportes y solicitudes requieren un motivo no vacío y respetan su longitu
     assert.equal(schemas.reportSchema.safeParse({ reason }).success, false);
     assert.equal(
       schemas
-        .requestSchema(seed.categories)
+        .requestSchema(catalog)
         .safeParse({ ...location(), reason }).success,
       false,
     );
@@ -184,27 +186,25 @@ test("solicitudes: aprobar no exige motivo; rechazar sí; conserva el indicador 
   );
 });
 
-test("acceso: exige un correo válido y una contraseña", () => {
+test("acceso: exige un usuario o correo y una contraseña", () => {
   assert.deepEqual(
-    schemas.loginSchema.parse({
-      email: " alain.demo@uci.cu ",
-      password: "demo-uci",
-    }),
-    { email: "alain.demo@uci.cu", password: "demo-uci" },
+    schemas.loginSchema.parse({ identifier: " admin ", password: "admin" }),
+    { identifier: "admin", password: "admin" },
   );
+  for (const identifier of ["", "   ", "a".repeat(121)]) {
+    assert.equal(
+      schemas.loginSchema.safeParse({ identifier, password: "admin" }).success,
+      false,
+    );
+  }
   assert.equal(
-    schemas.loginSchema.safeParse({ email: "invalid", password: "demo-uci" })
-      .success,
-    false,
-  );
-  assert.equal(
-    schemas.loginSchema.safeParse({ email: "alain.demo@uci.cu", password: "" })
+    schemas.loginSchema.safeParse({ identifier: "admin", password: "" })
       .success,
     false,
   );
 });
 
-test("rutas: admite la posición demo y lugares existentes; rechaza destinos u orígenes inexistentes", () => {
+test("rutas: admite el punto de partida y lugares existentes; rechaza destinos u orígenes inexistentes", () => {
   const schema = schemas.routeSchema(["biblioteca"], ["lugares/biblioteca"]);
   assert.equal(
     schema.safeParse({

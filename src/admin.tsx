@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { useStore } from "./store";
 import type { Category, Event, Place, User } from "./model";
-import { dateLabel, normalize, uid } from "./model";
+import { dateLabel, normalize } from "./model";
 import {
   Back,
   Badge,
@@ -172,7 +172,7 @@ function Statistics() {
             <option value="name">Nombre A–Z</option>
           </select>
         </label>
-        <Badge tone="gray">Datos de demostración</Badge>
+        <Badge tone="gray">Datos del servidor</Badge>
       </div>
       <div className={tw("stats-grid")}>
         {cards.map((c) => (
@@ -240,15 +240,14 @@ function Statistics() {
         </section>
       </div>
       <p className={tw("field-hint")}>
-        Los contadores de visitas son ilustrativos. Las cantidades de elementos
-        reflejan los datos actuales de la demostración.
+        Las cantidades reflejan los datos guardados en el servidor.
       </p>
     </>
   );
 }
 
 function Categories() {
-  const { data, setData, toast } = useStore();
+  const { data, toast, deleteCategory } = useStore();
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Category | null | undefined>(
     undefined,
@@ -342,12 +341,10 @@ function Categories() {
           action="Eliminar categoría"
           danger
           onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            setData((d) => ({
-              ...d,
-              categories: d.categories.filter((c) => c.id !== deleting.id),
-            }));
-            toast("La categoría ha sido eliminada con éxito.");
+          onConfirm={async () => {
+            if (await deleteCategory(deleting.id)) {
+              toast("La categoría ha sido eliminada con éxito.");
+            }
           }}
         />
       ) : null}
@@ -361,7 +358,7 @@ function CategoryEditor({
   category: Category | null;
   close: () => void;
 }) {
-  const { data, setData, toast } = useStore();
+  const { data, toast, createCategory, updateCategory } = useStore();
   const {
     register,
     handleSubmit,
@@ -373,20 +370,17 @@ function CategoryEditor({
       description: category?.description ?? "",
     },
   });
-  function save({ name, description }: CategoryValues) {
-    const item = {
-      id: category?.id ?? uid(),
-      name: name.trim(),
-      description: description.trim(),
-      icon: category?.icon ?? "pin",
-      color: category?.color ?? "#6b7280",
-    };
-    setData((d) => ({
-      ...d,
-      categories: category
-        ? d.categories.map((c) => (c.id === category.id ? item : c))
-        : [...d.categories, item],
-    }));
+  async function save({ name, description }: CategoryValues) {
+    const saved = category
+      ? await updateCategory(category.id, {
+          name: name.trim(),
+          description: description.trim(),
+        })
+      : await createCategory({
+          name: name.trim(),
+          description: description.trim(),
+        });
+    if (!saved) return;
     toast(
       category
         ? "La categoría ha sido modificada correctamente."
@@ -428,7 +422,7 @@ function CategoryEditor({
 }
 
 function Locations() {
-  const { data, setData, toast } = useStore();
+  const { data, toast, deleteLocations } = useStore();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const [type, setType] = useState("");
@@ -595,13 +589,11 @@ function Locations() {
           action="Eliminar localización"
           danger
           onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            setData((d) => ({
-              ...d,
-              places: d.places.filter((p) => !deleting.includes(p.id)),
-            }));
-            setSelected([]);
-            toast("La localización ha sido eliminada.");
+          onConfirm={async () => {
+            if (await deleteLocations(deleting)) {
+              setSelected([]);
+              toast("La localización ha sido eliminada.");
+            }
           }}
         />
       ) : null}
@@ -615,7 +607,7 @@ function LocationEditor({
   place: Place | null;
   close: () => void;
 }) {
-  const { data, setData, toast } = useStore();
+  const { data, toast, createLocation, updateLocation } = useStore();
   const {
     register,
     handleSubmit,
@@ -635,7 +627,7 @@ function LocationEditor({
     },
   });
   const [lat, lng] = useWatch({ control, name: ["lat", "lng"] });
-  function save({
+  async function save({
     name,
     category,
     description,
@@ -644,24 +636,22 @@ function LocationEditor({
     address,
     official,
   }: LocationValues) {
-    const item: Place = {
-      id: place?.id ?? uid(),
+    const draft = {
       name: name.trim(),
-      category,
+      categoryId: category,
       description: description.trim(),
-      coords: [Number(lat), Number(lng)],
-      official,
+      latitude: Number(lat),
+      longitude: Number(lng),
+      its_official: official,
       address: address.trim() || "Campus UCI",
-      hours: place?.hours ?? "Consulta los horarios en el lugar",
-      visits: place?.visits ?? 0,
-      art: place?.art ?? "faculty",
+      ...(place
+        ? { hours: place.hours, visits: place.visits, art: place.art }
+        : {}),
     };
-    setData((d) => ({
-      ...d,
-      places: place
-        ? d.places.map((p) => (p.id === place.id ? item : p))
-        : [...d.places, item],
-    }));
+    const saved = place
+      ? await updateLocation(place.id, draft)
+      : await createLocation(draft);
+    if (!saved) return;
     toast(
       place
         ? "La información de la localización ha sido actualizada."
@@ -730,7 +720,8 @@ function LocationEditor({
 }
 
 function EventsControl() {
-  const { data, setData, toast } = useStore();
+  const { data, toast, setEventFeatured, ignoreReport, deleteEvent } =
+    useStore();
   const [q, setQ] = useState("");
   const [reported, setReported] = useState(false);
   const [reportsId, setReportsId] = useState<string | null>(null);
@@ -811,18 +802,14 @@ function EventsControl() {
                           : `Destacar ${e.name}`
                       }
                       aria-pressed={e.featured}
-                      onClick={() => {
-                        setData((d) => ({
-                          ...d,
-                          events: d.events.map((x) =>
-                            x.id === e.id ? { ...x, featured: !x.featured } : x,
-                          ),
-                        }));
-                        toast(
-                          e.featured
-                            ? "Se ha retirado el destacado."
-                            : "El evento ha sido destacado.",
-                        );
+                      onClick={async () => {
+                        if (await setEventFeatured(e.id, !e.featured)) {
+                          toast(
+                            e.featured
+                              ? "Se ha retirado el destacado."
+                              : "El evento ha sido destacado.",
+                          );
+                        }
                       }}
                     >
                       <Star
@@ -849,7 +836,7 @@ function EventsControl() {
         <Modal title="Denuncias" onClose={() => setReportsId(null)}>
           <p className={tw("muted")}>
             {data.events.find((e) => e.id === reportsId)?.name} · Solo visibles
-            para gestores
+            para administradores
           </p>
           {data.reports
             .filter((r) => r.event === reportsId)
@@ -864,14 +851,10 @@ function EventsControl() {
                 ) : (
                   <button
                     className={tw("button secondary small-button")}
-                    onClick={() => {
-                      setData((d) => ({
-                        ...d,
-                        reports: d.reports.map((x) =>
-                          x.id === r.id ? { ...x, ignored: true } : x,
-                        ),
-                      }));
-                      toast("La denuncia se ha revisado y descartado.");
+                    onClick={async () => {
+                      if (await ignoreReport(r.id)) {
+                        toast("La denuncia se ha revisado y descartado.");
+                      }
                     }}
                   >
                     Descartar denuncia
@@ -891,14 +874,10 @@ function EventsControl() {
           action="Eliminar evento"
           danger
           onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            setData((d) => ({
-              ...d,
-              events: d.events.filter((e) => e.id !== deleting.id),
-              comments: d.comments.filter((c) => c.event !== deleting.id),
-              reports: d.reports.filter((r) => r.event !== deleting.id),
-            }));
-            toast("El evento ha sido eliminado.");
+          onConfirm={async () => {
+            if (await deleteEvent(deleting.id)) {
+              toast("El evento ha sido eliminado.");
+            }
           }}
         />
       ) : null}
@@ -907,7 +886,7 @@ function EventsControl() {
 }
 
 function UsersControl() {
-  const { data, setData, user, toast } = useStore();
+  const { data, user, toast, updateUser } = useStore();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("");
   const [action, setAction] = useState<{
@@ -941,7 +920,7 @@ function UsersControl() {
       return;
     }
     if (kind === "promote" && u.role === "gestor") {
-      toast("El usuario ya es un gestor.", "error");
+      toast("El usuario ya es administrador.", "error");
       return;
     }
     if (
@@ -949,36 +928,27 @@ function UsersControl() {
       u.role === "gestor" &&
       data.users.filter((x) => x.role === "gestor" && !x.blocked).length <= 1
     ) {
-      toast("No se puede bloquear al último gestor activo.", "error");
+      toast("No se puede bloquear al último administrador activo.", "error");
       return;
     }
     reset({ reason: "" });
     setAction({ user: u, kind });
   }
-  function confirm({ reason }: { reason: string }) {
+  async function confirm({ reason }: { reason: string }) {
     if (!action) return;
 
-    setData((d) => ({
-      ...d,
-      users: d.users.map((u) =>
-        u.id === action.user.id
-          ? {
-              ...u,
-              role: action.kind === "promote" ? "gestor" : u.role,
-              blocked:
-                action.kind === "block"
-                  ? true
-                  : action.kind === "unblock"
-                    ? false
-                    : u.blocked,
-              suspensionReason: action.kind === "block" ? reason : "",
-            }
-          : u,
-      ),
-    }));
+    const saved = await updateUser(
+      action.user.id,
+      action.kind === "promote"
+        ? { role: "manager" }
+        : action.kind === "block"
+          ? { suspended: true, reason_suspension: reason }
+          : { suspended: false, reason_suspension: "" },
+    );
+    if (!saved) return;
     toast(
       action.kind === "promote"
-        ? "El usuario ha sido promovido a gestor."
+        ? "El usuario ha sido promovido a administrador."
         : action.kind === "block"
           ? "El usuario ha sido bloqueado."
           : "El usuario ha sido desbloqueado.",
@@ -1002,7 +972,7 @@ function UsersControl() {
           <option value="">Todos los usuarios</option>
           <option value="active">Activos</option>
           <option value="blocked">Bloqueados</option>
-          <option value="gestor">Gestores</option>
+          <option value="gestor">Administradores</option>
         </select>
       </div>
       <div className={tw("table-wrap")}>
@@ -1011,7 +981,7 @@ function UsersControl() {
             <tr>
               <th>Nombre</th>
               <th>Solapín</th>
-              <th>Gestor</th>
+              <th>Administrador</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -1032,14 +1002,14 @@ function UsersControl() {
                   {u.role === "gestor" ? (
                     <Badge tone="gray">
                       <ShieldCheck size={12} />
-                      Es gestor
+                      Es administrador
                     </Badge>
                   ) : (
                     <button
                       className={tw("button small-button")}
                       onClick={() => choose(u, "promote")}
                     >
-                      Promover a gestor
+                      Promover a administrador
                     </button>
                   )}
                 </td>
@@ -1060,8 +1030,9 @@ function UsersControl() {
       </div>
       {!users.length ? <Empty /> : null}
       <p className={tw("field-hint")}>
-        No se permite modificar el propio rol ni bloquear al último gestor
-        activo. En esta versión solo se puede promover a gestor.
+        No se permite modificar el propio rol ni bloquear al último
+        administrador activo. En esta versión solo se puede promover a
+        administrador.
       </p>
       {action ? (
         <Modal
@@ -1126,7 +1097,7 @@ function UsersControl() {
 }
 
 function Requests() {
-  const { data, setData, toast } = useStore();
+  const { data, toast, approveRequest, rejectRequest } = useStore();
   const [filter, setFilter] = useState("pending");
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -1164,43 +1135,16 @@ function Requests() {
         : [],
     [request],
   );
-  function decide(
+  async function decide(
     accepted: boolean,
     { reason, official }: { reason: string; official: boolean },
   ) {
     if (!request || request.status !== "pending") return;
 
-    setData((d) => ({
-      ...d,
-      requests: d.requests.map((r) =>
-        r.id === request.id
-          ? {
-              ...r,
-              status: accepted ? ("approved" as const) : ("rejected" as const),
-              response: accepted
-                ? "La localización ha sido añadida al mapa del campus."
-                : reason.trim(),
-            }
-          : r,
-      ),
-      places: accepted
-        ? [
-            ...d.places,
-            {
-              id: uid(),
-              name: request.name,
-              description: request.description,
-              category: request.category,
-              coords: request.coords,
-              official,
-              address: "Campus UCI · propuesta de la comunidad",
-              hours: "Consulta los horarios en el lugar",
-              visits: 0,
-              art: "faculty",
-            },
-          ]
-        : d.places,
-    }));
+    const saved = accepted
+      ? await approveRequest(request.id, official)
+      : await rejectRequest(request.id, reason.trim());
+    if (!saved) return;
     toast(
       accepted
         ? "La solicitud fue aceptada y la localización se añadió al mapa."

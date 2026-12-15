@@ -7,6 +7,7 @@ import {
   commentSchema,
   reportSchema,
   loginSchema,
+  registerSchema,
   routeSchema,
 } from "./validation";
 import { FieldError } from "./forms";
@@ -19,7 +20,6 @@ import {
 } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   CalendarDays,
   Check,
@@ -47,7 +47,6 @@ import {
   dateLabel,
   faculties,
   normalize,
-  uid,
 } from "./model";
 import type { Coords, Event, Place } from "./model";
 import type { MapItem } from "./Map";
@@ -118,11 +117,11 @@ export function RequireUser({
     return (
       <div className={tw("page narrow")}>
         <Empty
-          title="Espacio para gestores"
-          text="Accede con el perfil de gestor para revisar estas pantallas."
+          title="Espacio para administradores"
+          text="Accede con una cuenta de administrador para revisar estas pantallas."
           action={
-            <Link className={tw("button")} to="/acceso">
-              Cambiar perfil demo
+            <Link className={tw("button")} to="/">
+              Volver al mapa
             </Link>
           }
         />
@@ -231,7 +230,7 @@ export function Explore({ openMenu }: { openMenu: () => void }) {
         </span>
         <span className={tw("legend-position")}>
           <i className={tw("legend-dot cyan")} />
-          Ubicación demo
+          Punto de partida
         </span>
       </div>
       <Link
@@ -371,7 +370,16 @@ export function Catalog({ kind }: { kind: "lugares" | "eventos" }) {
 
 export function Detail({ kind }: { kind: "lugares" | "eventos" }) {
   const { id } = useParams();
-  const { data, setData, user, toast } = useStore();
+  const {
+    data,
+    user,
+    toast,
+    vote: sendVote,
+    addComment: createComment,
+    editComment,
+    deleteComment,
+    reportEvent,
+  } = useStore();
   const navigate = useNavigate();
   const items = useMapItems();
   const obj = (kind === "lugares" ? data.places : data.events).find(
@@ -406,73 +414,30 @@ export function Detail({ kind }: { kind: "lugares" | "eventos" }) {
     }
     return false;
   };
-  function vote(type: "positive" | "negative") {
+  async function vote(type: "positive" | "negative") {
     if (needsLogin() || !event || !user) return;
     if (own) {
       toast("No puede validar sus propios eventos.", "error");
       return;
     }
-    setData((d) => ({
-      ...d,
-      events: d.events.map((e) => {
-        if (e.id !== event.id) return e;
-        const old = e.votes[user.id];
-        const votes = { ...e.votes };
-        if (old === type) delete votes[user.id];
-        else votes[user.id] = type;
-        return {
-          ...e,
-          positive:
-            e.positive -
-            (old === "positive" ? 1 : 0) +
-            (old === type ? 0 : type === "positive" ? 1 : 0),
-          negative:
-            e.negative -
-            (old === "negative" ? 1 : 0) +
-            (old === type ? 0 : type === "negative" ? 1 : 0),
-          votes,
-        };
-      }),
-    }));
+    await sendVote(event.id, type);
   }
-  function addComment({ text }: { text: string }) {
+  async function addComment({ text }: { text: string }) {
     if (needsLogin() || !user) return;
 
-    setData((d) => ({
-      ...d,
-      comments: [
-        ...d.comments,
-        {
-          id: uid(),
-          event: obj!.id,
-          author: user.id,
-          text,
-          date: new Date().toISOString(),
-        },
-      ],
-    }));
+    const saved = await createComment(obj!.id, text);
+    if (!saved) return;
     commentForm.reset();
     toast("El comentario ha sido publicado correctamente.");
   }
-  function sendReport({ reason }: { reason: string }) {
+  async function sendReport({ reason }: { reason: string }) {
     if (!user || !event) return;
 
-    setData((d) => ({
-      ...d,
-      reports: [
-        ...d.reports,
-        {
-          id: uid(),
-          event: event.id,
-          author: user.id,
-          reason: reason.trim(),
-          ignored: false,
-        },
-      ],
-    }));
+    const saved = await reportEvent(event.id, reason.trim());
+    if (!saved) return;
     setReport(false);
     reportForm.reset();
-    toast("Denuncia realizada. Un gestor revisará el evento.");
+    toast("Denuncia realizada. Un administrador revisará el evento.");
   }
   return (
     <div className={tw("detail-screen")}>
@@ -622,13 +587,9 @@ export function Detail({ kind }: { kind: "lugares" | "eventos" }) {
                       {editing === c.id ? (
                         <form
                           noValidate
-                          onSubmit={editForm.handleSubmit(({ text }) => {
-                            setData((d) => ({
-                              ...d,
-                              comments: d.comments.map((x) =>
-                                x.id === c.id ? { ...x, text } : x,
-                              ),
-                            }));
+                          onSubmit={editForm.handleSubmit(async ({ text }) => {
+                            const saved = await editComment(c.id, text);
+                            if (!saved) return;
                             setEditing(null);
                             toast("Comentario actualizado.");
                           })}
@@ -707,7 +668,8 @@ export function Detail({ kind }: { kind: "lugares" | "eventos" }) {
       {report ? (
         <Modal title="Denunciar evento" onClose={() => setReport(false)}>
           <p className={tw("muted")}>
-            La denuncia será privada y solo la podrán revisar los gestores.
+            La denuncia será privada y solo la podrán revisar los
+            administradores.
           </p>
           <form onSubmit={reportForm.handleSubmit(sendReport)} noValidate>
             <label htmlFor="reason">Motivo de la denuncia *</label>
@@ -735,12 +697,10 @@ export function Detail({ kind }: { kind: "lugares" | "eventos" }) {
           action="Eliminar"
           danger
           onClose={() => setDeleting(null)}
-          onConfirm={() => {
-            setData((d) => ({
-              ...d,
-              comments: d.comments.filter((c) => c.id !== deleting),
-            }));
-            toast("Comentario eliminado.");
+          onConfirm={async () => {
+            if (await deleteComment(deleting)) {
+              toast("Comentario eliminado.");
+            }
           }}
         />
       ) : null}
@@ -812,9 +772,7 @@ export function RoutePage() {
         onSubmit={handleSubmit(() => {
           setStarted((value) => !value);
           toast(
-            started
-              ? "Recorrido finalizado."
-              : "Recorrido de demostración iniciado.",
+            started ? "Recorrido finalizado." : "Recorrido iniciado.",
           );
         })}
       >
@@ -831,7 +789,7 @@ export function RoutePage() {
             {...register("origin", { onChange: () => setStarted(false) })}
             aria-invalid={!!errors.origin}
           >
-            <option value="my-position">Mi ubicación (demostración)</option>
+            <option value="my-position">Punto de partida</option>
             {data.places.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -864,14 +822,14 @@ export function RoutePage() {
         <div className={tw("route-estimate")}>
           <span>
             <strong>{minutes} min</strong>
-            <small>A pie · {meters} m aproximados</small>
+            <small>A pie · {meters} m</small>
           </span>
           <Navigation size={28} />
         </div>
-        <Badge tone="gray">Ruta de demostración</Badge>
+        <Badge tone="gray">Ruta estimada</Badge>
         <p className={tw("field-hint")}>
-          El recorrido, la distancia y el tiempo son ilustrativos. La posición
-          de partida es un dato de ejemplo.
+          El recorrido, la distancia y el tiempo son estimados a partir de la
+          ubicación seleccionada.
         </p>
         <ol className={tw("route-steps")}>
           <li>
@@ -880,7 +838,7 @@ export function RoutePage() {
               <strong>Sal del punto de partida</strong>
               <small>
                 {origin === "my-position"
-                  ? "Ubicación de ejemplo"
+                  ? "Punto de partida"
                   : data.places.find((p) => p.id === origin)?.name}
               </small>
             </div>
@@ -902,7 +860,7 @@ export function RoutePage() {
         </ol>
         <button className={tw("button full-width")}>
           {started ? <Check size={18} /> : <Navigation size={18} />}{" "}
-          {started ? "Finalizar recorrido" : "Iniciar recorrido demo"}
+          {started ? "Finalizar recorrido" : "Iniciar recorrido"}
         </button>
       </form>
     </div>
@@ -910,7 +868,7 @@ export function RoutePage() {
 }
 
 export function MyEvents() {
-  const { data, user, setData, toast } = useStore();
+  const { data, user, toast, deleteEvent } = useStore();
   const [deleting, setDeleting] = useState<Event | null>(null);
   const mine = data.events.filter((e) => e.author === user?.id);
   return (
@@ -990,18 +948,14 @@ export function MyEvents() {
         {deleting ? (
           <Confirm
             title="¿Eliminar este evento?"
-            text={`Se eliminará «${deleting.name}», incluidos sus comentarios y denuncias. Esta acción no se puede deshacer en la demostración.`}
+            text={`Se eliminará «${deleting.name}», incluidos sus comentarios y denuncias. Esta acción no se puede deshacer.`}
             action="Eliminar evento"
             danger
             onClose={() => setDeleting(null)}
-            onConfirm={() => {
-              setData((d) => ({
-                ...d,
-                events: d.events.filter((e) => e.id !== deleting.id),
-                comments: d.comments.filter((c) => c.event !== deleting.id),
-                reports: d.reports.filter((r) => r.event !== deleting.id),
-              }));
-              toast("El evento ha sido eliminado.");
+            onConfirm={async () => {
+              if (await deleteEvent(deleting.id)) {
+                toast("El evento ha sido eliminado.");
+              }
             }}
           />
         ) : null}
@@ -1011,7 +965,7 @@ export function MyEvents() {
 }
 
 export function Profile() {
-  const { data, user, login, reset } = useStore();
+  const { data, user, logout, toast, reload } = useStore();
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
   return (
@@ -1031,7 +985,9 @@ export function Profile() {
             <h2>{user?.name}</h2>
             <p>{user?.email}</p>
             <Badge tone="gray">
-              {user?.role === "gestor" ? "Gestor" : "Comunidad universitaria"}
+              {user?.role === "gestor"
+                ? "Administrador"
+                : "Comunidad universitaria"}
             </Badge>
           </div>
         </section>
@@ -1040,7 +996,7 @@ export function Profile() {
             Solapín <strong>{user?.badge}</strong>
           </span>
           <span>
-            Facultad <strong>{user?.faculty}</strong>
+            Facultad <strong>{user?.faculty || "No especificada"}</strong>
           </span>
         </div>
         <div className={tw("profile-actions")}>
@@ -1093,7 +1049,7 @@ export function Profile() {
                 <small>Enviada el {dateLabel(r.date)}</small>
                 {r.response ? (
                   <p className={tw("request-response")}>
-                    <strong>Respuesta del gestor:</strong> {r.response}
+                    <strong>Respuesta del administrador:</strong> {r.response}
                   </p>
                 ) : null}
               </article>
@@ -1104,27 +1060,23 @@ export function Profile() {
             </p>
           ) : null}
         </section>
-        <section className={tw("demo-settings")}>
-          <h3>Demostración del prototipo</h3>
+        <section className={tw("account-settings")}>
+          <h3>Datos de la aplicación</h3>
           <p>
-            Las acciones se guardan en este navegador para recorrer los flujos
-            de las pantallas.
+            Los cambios se guardan en el servidor y permanecen disponibles para
+            toda la comunidad.
           </p>
           <div className={tw("inline-actions")}>
-            <Link className={tw("button secondary")} to="/acceso">
-              Cambiar perfil demo
-            </Link>
             <button
               className={tw("text-button")}
               onClick={() => setConfirm(true)}
             >
-              Restablecer datos
+              Recargar datos
             </button>
             <button
               className={tw("text-button")}
               onClick={() => {
-                login(null);
-                navigate("/acceso");
+                void logout().then(() => navigate("/acceso"));
               }}
             >
               Cerrar sesión
@@ -1133,11 +1085,15 @@ export function Profile() {
         </section>
         {confirm ? (
           <Confirm
-            title="Restablecer demostración"
-            text="Los cambios locales se sustituirán por los datos de ejemplo iniciales."
-            action="Restablecer"
+            title="Recargar datos"
+            text="Se volverán a solicitar los datos al servidor. No se elimina ningún contenido."
+            action="Recargar"
             onClose={() => setConfirm(false)}
-            onConfirm={reset}
+            onConfirm={async () => {
+              if (await reload()) {
+                toast("Los datos se han actualizado desde el servidor.");
+              }
+            }}
           />
         ) : null}
       </div>
@@ -1146,139 +1102,235 @@ export function Profile() {
 }
 
 export function Login() {
-  const { data, login, toast } = useStore();
+  const { login, signUp, toast } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<{ email: string; password: string }>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-  });
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [forgot, setForgot] = useState(false);
   const [show, setShow] = useState(false);
-  function enter(id: string) {
-    const u = data.users.find((x) => x.id === id);
-    if (u?.blocked) {
-      setError("Esta cuenta está suspendida. Contacta con un gestor.");
-      return;
-    }
-    login(id);
+  const [submitting, setSubmitting] = useState(false);
+
+  const loginForm = useForm<{ identifier: string; password: string }>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { identifier: "", password: "" },
+  });
+  const registerForm = useForm<{
+    name: string;
+    email: string;
+    lapel: string;
+    password: string;
+  }>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: "", email: "", lapel: "", password: "" },
+  });
+
+  function finish(user: { role: string }) {
     toast("Se ha autenticado correctamente en el sistema.");
     const next = params.get("next");
     navigate(
       next?.startsWith("/") && !next.startsWith("//")
         ? next
-        : u?.role === "gestor"
+        : user.role === "gestor"
           ? "/admin"
           : "/",
     );
   }
-  function submit({ email, password }: { email: string; password: string }) {
-    setError("");
 
-    const u = data.users.find(
-      (x) => x.email.toLowerCase() === email.toLowerCase().trim(),
+  function showError(value: unknown) {
+    setError(
+      value instanceof Error
+        ? value.message
+        : "No se pudo completar la operación. Inténtalo de nuevo.",
     );
-    if (!u || password !== "demo-uci") {
-      setError("Las credenciales son incorrectas, intente de nuevo.");
-      return;
-    }
-    enter(u.id);
   }
+
+  async function submitLogin({
+    identifier,
+    password,
+  }: {
+    identifier: string;
+    password: string;
+  }) {
+    setError("");
+    setSubmitting(true);
+    try {
+      finish(await login(identifier, password));
+    } catch (loginError) {
+      showError(loginError);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function submitRegister(values: {
+    name: string;
+    email: string;
+    lapel: string;
+    password: string;
+  }) {
+    setError("");
+    setSubmitting(true);
+    try {
+      finish(
+        await signUp({
+          ...values,
+          email: values.email.toLowerCase(),
+        }),
+      );
+    } catch (registerError) {
+      showError(registerError);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function switchMode(next: "login" | "register") {
+    setMode(next);
+    setError("");
+  }
+
   return (
     <div className={tw("page login-page")}>
       <Back />
       <div className={tw("login-card")}>
         <Brand />
-        <h1>Iniciar sesión</h1>
-        <p className={tw("muted")}>Accede a la comunidad de tu campus.</p>
-        <form onSubmit={handleSubmit(submit)} noValidate>
-          <label htmlFor="email">Correo UCI</label>
-          <input
-            id="email"
-            type="email"
-            {...register("email")}
-            aria-invalid={!!errors.email}
-            placeholder="alain.demo@uci.cu"
-            autoComplete="off"
-          />
-          <FieldError message={errors.email?.message} />
-          <label htmlFor="password">Contraseña</label>
-          <div className={tw("password-field")}>
+        <h1>{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h1>
+        <p className={tw("muted")}>
+          {mode === "login"
+            ? "Accede a la comunidad de tu campus."
+            : "Únete a la comunidad de GeoUCI."}
+        </p>
+        {mode === "login" ? (
+          <form onSubmit={loginForm.handleSubmit(submitLogin)} noValidate>
+            <label htmlFor="identifier">Correo o usuario</label>
             <input
-              id="password"
-              type={show ? "text" : "password"}
-              {...register("password")}
-              aria-invalid={!!errors.password}
-              placeholder="Contraseña de demostración"
-              autoComplete="off"
+              id="identifier"
+              type="text"
+              {...loginForm.register("identifier")}
+              aria-invalid={!!loginForm.formState.errors.identifier}
+              placeholder="correo@uci.cu o usuario"
+              autoComplete="username"
             />
+            <FieldError
+              message={loginForm.formState.errors.identifier?.message}
+            />
+            <label htmlFor="password">Contraseña</label>
+            <div className={tw("password-field")}>
+              <input
+                id="password"
+                type={show ? "text" : "password"}
+                {...loginForm.register("password")}
+                aria-invalid={!!loginForm.formState.errors.password}
+                placeholder="Contraseña"
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+                onClick={() => setShow((v) => !v)}
+              >
+                {show ? "Ocultar" : "Mostrar"}
+              </button>
+            </div>
+            <FieldError message={loginForm.formState.errors.password?.message} />
+            {error ? (
+              <p className={tw("field-error")} role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button className={tw("button full-width")} disabled={submitting}>
+              {submitting ? "Comprobando…" : "Iniciar sesión"}
+            </button>
             <button
               type="button"
-              aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
-              onClick={() => setShow((v) => !v)}
+              className={tw("text-button forgot")}
+              onClick={() => setForgot(true)}
             >
-              {show ? "Ocultar" : "Mostrar"}
+              ¿Olvidaste tu contraseña?
             </button>
-          </div>
-          <FieldError message={errors.password?.message} />
-          {error ? (
-            <p className={tw("field-error")} role="alert">
-              {error}
+            <p className={tw("auth-switch")}>
+              ¿No tienes cuenta?{" "}
+              <button
+                type="button"
+                className={tw("text-button")}
+                onClick={() => switchMode("register")}
+              >
+                Crear una cuenta
+              </button>
             </p>
-          ) : null}
-          <button className={tw("button full-width")}>Iniciar sesión</button>
-          <button
-            type="button"
-            className={tw("text-button forgot")}
-            onClick={() => setForgot(true)}
-          >
-            ¿Olvidaste tu contraseña?
-          </button>
-        </form>
-        <div className={tw("demo-login")}>
-          <Badge tone="gray">Acceso de demostración</Badge>
-          <p>
-            Prueba las pantallas con un perfil de ejemplo. No introduzcas tu
-            contraseña real de la UCI.
-          </p>
-          <div>
-            <button
-              className={tw("button secondary")}
-              onClick={() => enter("alain")}
-            >
-              <UserRound size={18} />
-              Entrar como usuario
-              <ArrowUpRight size={16} />
+          </form>
+        ) : (
+          <form onSubmit={registerForm.handleSubmit(submitRegister)} noValidate>
+            <label htmlFor="register-name">Nombre completo</label>
+            <input
+              id="register-name"
+              {...registerForm.register("name")}
+              aria-invalid={!!registerForm.formState.errors.name}
+              placeholder="Nombre y apellidos"
+              autoComplete="name"
+            />
+            <FieldError message={registerForm.formState.errors.name?.message} />
+            <label htmlFor="register-email">Correo UCI</label>
+            <input
+              id="register-email"
+              type="email"
+              {...registerForm.register("email")}
+              aria-invalid={!!registerForm.formState.errors.email}
+              placeholder="nombre@uci.cu"
+              autoComplete="email"
+            />
+            <FieldError message={registerForm.formState.errors.email?.message} />
+            <label htmlFor="register-lapel">Número de solapa</label>
+            <input
+              id="register-lapel"
+              {...registerForm.register("lapel")}
+              aria-invalid={!!registerForm.formState.errors.lapel}
+              placeholder="UCI-24001"
+              autoComplete="off"
+            />
+            <FieldError message={registerForm.formState.errors.lapel?.message} />
+            <label htmlFor="register-password">Contraseña</label>
+            <input
+              id="register-password"
+              type="password"
+              {...registerForm.register("password")}
+              aria-invalid={!!registerForm.formState.errors.password}
+              placeholder="Mínimo 8 caracteres"
+              autoComplete="new-password"
+            />
+            <FieldError
+              message={registerForm.formState.errors.password?.message}
+            />
+            {error ? (
+              <p className={tw("field-error")} role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button className={tw("button full-width")} disabled={submitting}>
+              {submitting ? "Creando cuenta…" : "Crear cuenta"}
             </button>
-            <button
-              className={tw("button secondary")}
-              onClick={() => enter("gestor")}
-            >
-              <ShieldCheck size={18} />
-              Entrar como gestor
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
-          <small>
-            También puedes usar alain.demo@uci.cu o gestor.demo@uci.cu con la
-            contraseña <b>demo-uci</b>.
-          </small>
-        </div>
+            <p className={tw("auth-switch")}>
+              ¿Ya tienes cuenta?{" "}
+              <button
+                type="button"
+                className={tw("text-button")}
+                onClick={() => switchMode("login")}
+              >
+                Iniciar sesión
+              </button>
+            </p>
+          </form>
+        )}
       </div>
       {forgot ? (
         <Modal title="Recuperar acceso" onClose={() => setForgot(false)}>
           <p>
-            En el sistema final, la recuperación se realizará a través del
-            proveedor de identidad de la universidad.
+            La recuperación de contraseñas se gestiona desde la administración
+            de GeoUCI.
           </p>
           <p className={tw("muted")}>
-            Para recorrer este prototipo, utiliza uno de los perfiles de
-            demostración.
+            Contacta con el administrador del campus para restablecer tu acceso.
           </p>
           <button
             className={tw("button full-width")}
@@ -1291,6 +1343,7 @@ export function Login() {
     </div>
   );
 }
+
 export function NotFound() {
   return (
     <div className={tw("page")}>

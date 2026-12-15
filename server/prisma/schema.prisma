@@ -21,8 +21,13 @@ enum Role {
 
 enum LocationRequestStatus {
   pending
-  accepted
-  cancelled
+  approved
+  rejected
+}
+
+enum ReactionType {
+  positive
+  negative
 }
 
 model User {
@@ -31,20 +36,36 @@ model User {
   name                        String
   email                       String      @unique
   lapel                       String      @unique
+  password                    String?
   role                        Role        @default(user)
   is_resident                Boolean     @default(false)
   suspended                   Boolean     @default(false)
   reason_suspension           String?
+  faculty                     String      @default("")
   created_at                  DateTime    @default(now())
 
   events                      Event[]
   comments                    Comment[]
   reactions                   Reaction[]
   complaints                  Complaint[]
+  sessions                    Session[]
   location_requests_applicant LocationRequest[] @relation("UserApplicantRequests")
   location_requests_manager   LocationRequest[] @relation("UserManagerRequests")
 
   @@map("users")
+}
+
+model Session {
+  id                          String      @id @db.Uuid
+  userId                      String      @map("user_id") @db.Uuid
+  expiresAt                   DateTime    @map("expires_at")
+  revokedAt                   DateTime?   @map("revoked_at")
+  createdAt                   DateTime    @default(now()) @map("created_at")
+
+  user                        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 model Category {
@@ -52,7 +73,9 @@ model Category {
 
   name                        String       @unique
   description                 String?
-  
+  icon                        String       @default("pin")
+  color                       String       @default("#6b7280")
+
   events                      Event[]
   locations                   Location[]
   locations_requests          LocationRequest[]
@@ -62,16 +85,27 @@ model Category {
 
 model Event {
   id                          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  mapId                       String         @map("map_id")
-  categoryId                  String         @map("category_id")
-  organizerId                 String         @map("organizer_id")
+  mapId                       String         @map("map_id") @db.Uuid
+  categoryId                  String         @map("category_id") @db.Uuid
+  organizerId                 String         @map("organizer_id") @db.Uuid
 
   name                        String
   description                 String?
   start_date                  DateTime
   end_date                    DateTime
-  its_official                Boolean
-  outstanding                 Boolean
+  its_official                Boolean       @default(false)
+  outstanding                 Boolean       @default(false)
+
+  latitude                    Float         @default(0)
+  longitude                   Float         @default(0)
+  organizer                   String        @default("")
+  place                       String        @default("")
+  faculty                     String        @default("Todas las facultades")
+  career                      String        @default("Todas las carreras")
+  positive                    Int           @default(0)
+  negative                    Int           @default(0)
+  visits                      Int           @default(0)
+  art                         String        @default("festival")
 
   user                        User          @relation(fields: [organizerId], references: [id])
   category                    Category      @relation(fields: [categoryId], references: [id])
@@ -86,14 +120,18 @@ model Event {
 
 model Location {
   id                          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  mapId                       String      @map("map_id")
-  categoryId                  String      @map("category_id")
+  mapId                       String      @map("map_id") @db.Uuid
+  categoryId                  String      @map("category_id") @db.Uuid
 
   name                        String
   description                 String
   latitude                    Float
   longitude                   Float
   its_official                Boolean
+  address                     String      @default("")
+  hours                       String      @default("")
+  visits                      Int         @default(0)
+  art                         String      @default("faculty")
   created_at                  DateTime    @default(now())
 
   map                         Map         @relation(fields: [mapId], references: [id])
@@ -115,28 +153,32 @@ model Map {
 
   locations                   Location[]
   events                      Event[]
+  locations_requests          LocationRequest[]
 
   @@map("maps")
 }
 
 model LocationRequest {
   id                          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  applicantId                 String      @map("applicant_id")
-  categoryId                  String      @map("category_id")
-  managerId                   String?     @map("manager_id")  
-  locationId                  String?     @map("location_id")
+  applicantId                 String      @map("applicant_id") @db.Uuid
+  categoryId                  String      @map("category_id") @db.Uuid
+  mapId                       String      @map("map_id") @db.Uuid
+  managerId                   String?     @map("manager_id") @db.Uuid
+  locationId                  String?     @map("location_id") @db.Uuid
 
   name                        String
   description                 String?
   reason                      String
   status                      LocationRequestStatus @default(pending)
+  response                    String?
   latitude                    Float
   longitude                   Float
   created_at                  DateTime    @default(now())
   done_at                     DateTime?
 
   category                    Category    @relation(fields: [categoryId], references: [id])
-  location                    Location?   @relation(fields: [locationId], references: [id])
+  map                         Map         @relation(fields: [mapId], references: [id])
+  location                    Location?   @relation(fields: [locationId], references: [id], onDelete: SetNull)
   applicant                   User        @relation("UserApplicantRequests", fields: [applicantId], references: [id])
   manager                     User?       @relation("UserManagerRequests", fields: [managerId], references: [id])
 
@@ -146,29 +188,29 @@ model LocationRequest {
 
 model Comment {
   id                          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventId                     String         @map("event_id")
-  userId                      String         @map("user_id")
+  eventId                     String         @map("event_id") @db.Uuid
+  userId                      String         @map("user_id") @db.Uuid
 
   text                        String
   created_at                  DateTime    @default(now())
   edited_at                   DateTime    @default(now())
 
-  user                        User        @relation(fields: [userId], references: [id])  
-  event                       Event       @relation(fields: [eventId], references: [id])
+  user                        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event                       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@map("comments")
 }
 
 model Reaction {
   id                          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventId                     String         @map("event_id")
-  userId                      String         @map("user_id")
+  eventId                     String         @map("event_id") @db.Uuid
+  userId                      String         @map("user_id") @db.Uuid
 
-  validated                   Boolean        @default(false)
+  type                        ReactionType   @default(positive)
   created_at                  DateTime       @default(now())
 
-  user                        User           @relation(fields: [userId], references: [id])  
-  event                       Event          @relation(fields: [eventId], references: [id])
+  user                        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event                       Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventId])
   @@map("reactions")
@@ -176,14 +218,15 @@ model Reaction {
 
 model Complaint {
   id                          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  eventId                     String      @map("event_id")
-  userId                      String      @map("user_id")
+  eventId                     String      @map("event_id") @db.Uuid
+  userId                      String      @map("user_id") @db.Uuid
 
   reason                      String
+  ignored                     Boolean     @default(false)
   created_at                  DateTime    @default(now())
 
-  user                        User        @relation(fields: [userId], references: [id])  
-  event                       Event       @relation(fields: [eventId], references: [id])
+  user                        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event                       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@map("complaints")
 }

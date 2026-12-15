@@ -55,6 +55,7 @@ describe('validación con Zod', () => {
     const request = await parseBody(createLocationsRequestSchema, {
       applicantId: 'usuario-1',
       categoryId: 'categoria-1',
+      mapId: 'mapa-1',
       name: 'Biblioteca',
       reason: 'Falta de accesibilidad',
       latitude: 22.98,
@@ -65,6 +66,7 @@ describe('validación con Zod', () => {
       parseBody(createLocationsRequestSchema, {
         applicantId: 'usuario-1',
         categoryId: 'categoria-1',
+        mapId: 'mapa-1',
         name: 'Biblioteca',
         reason: 'Falta de accesibilidad',
         latitude: 22.98,

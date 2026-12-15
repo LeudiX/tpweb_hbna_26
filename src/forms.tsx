@@ -7,8 +7,13 @@ import { eventSchema, requestSchema } from "./validation";
 import type { EventValues, RequestValues } from "./validation";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, MapPin } from "lucide-react";
-import type { Coords, Event } from "./model";
-import { careers, faculties, inCampus, uid } from "./model";
+import type { Coords } from "./model";
+import {
+  careers,
+  faculties,
+  inCampus,
+  toDateTimeLocal,
+} from "./model";
 import { useStore } from "./store";
 import { Back, PageHead } from "./ui";
 import { MapView, NotFound, RequireUser } from "./pages";
@@ -104,15 +109,15 @@ export function LocationFields({
       <FieldError message={error} />
       <p className={tw("field-hint")}>
         <MapPin size={12} />
-        Las localizaciones y eventos deben estar dentro del campus. Posiciones
-        aproximadas para el prototipo.
+        Las localizaciones y eventos deben estar dentro del campus. Puedes
+        escribir las coordenadas o seleccionar el punto en el mapa.
       </p>
     </fieldset>
   );
 }
 export function EventForm() {
   const { id } = useParams();
-  const { data, setData, user, toast } = useStore();
+  const { data, user, toast, createEvent, updateEvent } = useStore();
   const original = data.events.find((e) => e.id === id);
   const navigate = useNavigate();
   const {
@@ -131,8 +136,8 @@ export function EventForm() {
       lat: original ? String(original.coords[0]) : "",
       lng: original ? String(original.coords[1]) : "",
       place: original?.place ?? "",
-      start: original?.start ?? "",
-      end: original?.end ?? "",
+      start: toDateTimeLocal(original?.start ?? ""),
+      end: toDateTimeLocal(original?.end ?? ""),
       faculty: original?.faculty ?? "Todas las facultades",
       career: original?.career ?? "Todas las carreras",
     },
@@ -149,7 +154,7 @@ export function EventForm() {
         </div>
       </RequireUser>
     );
-  function submit({
+  async function submit({
     name,
     category,
     description,
@@ -163,32 +168,23 @@ export function EventForm() {
     career,
   }: EventValues) {
     if (!user) return;
-    const event: Event = {
-      id: original?.id ?? uid(),
+    const draft = {
       name: name.trim(),
-      category,
+      categoryId: category,
       description: description.trim(),
       organizer: organizer.trim(),
-      coords: [Number(lat), Number(lng)],
-      start,
-      end,
+      latitude: Number(lat),
+      longitude: Number(lng),
+      place: place || "Punto del campus",
+      start_date: new Date(start).toISOString(),
+      end_date: new Date(end).toISOString(),
       faculty,
       career,
-      place: place || "Punto del campus",
-      author: user.id,
-      featured: original?.featured ?? false,
-      positive: original?.positive ?? 0,
-      negative: original?.negative ?? 0,
-      visits: original?.visits ?? 0,
-      art: original?.art ?? "innovation",
-      votes: original?.votes ?? {},
     };
-    setData((d) => ({
-      ...d,
-      events: original
-        ? d.events.map((x) => (x.id === id ? event : x))
-        : [...d.events, event],
-    }));
+    const saved = original
+      ? await updateEvent(original.id, draft)
+      : await createEvent(draft);
+    if (!saved) return;
     toast(
       original
         ? "El evento ha sido modificado correctamente."
@@ -316,7 +312,7 @@ export function EventForm() {
 }
 
 export function RequestForm() {
-  const { data, setData, user, toast } = useStore();
+  const { data, user, toast, createRequest } = useStore();
   const {
     register,
     handleSubmit,
@@ -336,7 +332,7 @@ export function RequestForm() {
   });
   const [lat, lng, name] = useWatch({ control, name: ["lat", "lng", "name"] });
   const [sent, setSent] = useState(false);
-  function submit({
+  async function submit({
     name,
     category,
     description,
@@ -345,26 +341,17 @@ export function RequestForm() {
     lng,
   }: RequestValues) {
     if (!user) return;
-    setData((d) => ({
-      ...d,
-      requests: [
-        ...d.requests,
-        {
-          id: uid(),
-          name: name.trim(),
-          category,
-          description: description.trim(),
-          reason: reason.trim(),
-          coords: [Number(lat), Number(lng)],
-          author: user.id,
-          status: "pending",
-          response: "",
-          date: new Date().toISOString(),
-        },
-      ],
-    }));
+    const saved = await createRequest({
+      name: name.trim(),
+      categoryId: category,
+      description: description.trim(),
+      reason: reason.trim(),
+      latitude: Number(lat),
+      longitude: Number(lng),
+    });
+    if (!saved) return;
     setSent(true);
-    toast("Su solicitud ha sido enviada a un gestor para revisión.");
+    toast("Su solicitud ha sido enviada a un administrador para revisión.");
   }
   return (
     <RequireUser>
@@ -375,7 +362,8 @@ export function RequestForm() {
             <CheckCircle2 size={48} />
             <h1>Solicitud enviada</h1>
             <p>
-              Un gestor revisará la información de <strong>{name}</strong> antes
+              Un administrador revisará la información de{" "}
+              <strong>{name}</strong> antes
               de incorporarla al mapa.
             </p>
             <p className={tw("muted")}>
@@ -459,7 +447,7 @@ export function RequestForm() {
               />
               <FieldError message={errors.reason?.message} />
               <p className={tw("field-hint")}>
-                Toda nueva localización debe ser aprobada por un gestor.
+                Toda nueva localización debe ser aprobada por un administrador.
               </p>
               <button className={tw("button full-width")}>
                 Solicitar localización

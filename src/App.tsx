@@ -103,7 +103,6 @@ function Drawer({ close }: { close: () => void }) {
             <X size={22} />
           </button>
           <h2>Menú</h2>
-          <span className={tw("demo-tag")}>Demo</span>
         </div>
         <div id={refId} tabIndex={-1}>
           <SearchBox
@@ -196,10 +195,12 @@ function Drawer({ close }: { close: () => void }) {
               Panel de administración
             </Link>
           ) : null}
-          <Link to="/acceso" onClick={close}>
-            <LogIn size={18} />
-            Cambiar perfil de demostración
-          </Link>
+          {!user ? (
+            <Link to="/acceso" onClick={close}>
+              <LogIn size={18} />
+              Iniciar sesión
+            </Link>
+          ) : null}
         </nav>
         <p className={tw("drawer-foot")}>
           GeoUCI · Universidad de las Ciencias Informáticas
@@ -212,12 +213,38 @@ function Drawer({ close }: { close: () => void }) {
 export default function App() {
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
-  const { user, login } = useStore();
+  const { user, logout, loading, error, reload } = useStore();
   const navigate = useNavigate();
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
   }, [pathname]);
+  if (loading) {
+    return (
+      <div className={tw("loading")}>
+        <MapPin />
+        Cargando GeoUCI…
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className={tw("page narrow")}>
+        <Empty
+          title="No se pudo cargar el campus"
+          text={error}
+          action={
+            <button
+              className={tw("button")}
+              onClick={() => void reload()}
+            >
+              Reintentar conexión
+            </button>
+          }
+        />
+      </div>
+    );
+  }
   const mapPage =
     pathname === "/" ||
     (/^\/(lugares|eventos)\/[^/]+$/.test(pathname) &&
@@ -256,7 +283,6 @@ export default function App() {
           )}
         </nav>
         <div className={tw("header-account")}>
-          <span className={tw("demo-tag")}>Prototipo</span>
           {user ? (
             <>
               <Link
@@ -274,7 +300,9 @@ export default function App() {
                 <span className={tw("account-name")}>
                   {user.name.split(" ")[0]}
                   <small>
-                    {user.role === "gestor" ? "Gestor" : "Comunidad UCI"}
+                    {user.role === "gestor"
+                      ? "Administrador"
+                      : "Comunidad UCI"}
                   </small>
                 </span>
               </Link>
@@ -282,8 +310,7 @@ export default function App() {
                 className={tw("icon-button logout-desktop")}
                 aria-label="Cerrar sesión"
                 onClick={() => {
-                  login(null);
-                  navigate("/acceso");
+                  void logout().then(() => navigate("/acceso"));
                 }}
               >
                 <LogOut size={17} />

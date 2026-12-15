@@ -3,6 +3,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { PaginationQueryDto } from '../common/dto/pagination.dto.js';
 import { buildPagination, toPaginatedResult } from '../common/helpers/pagination.helpers.js';
 import { buildOrderBy } from '../common/helpers/pagination.helpers.js';
+import {
+  assertOwner,
+  type CurrentUser,
+} from '../common/helpers/ownership.helpers.js';
 import type { CreateCommentDto } from './dto/create-comment.dto.js';
 import type { UpdateCommentDto } from './dto/update-comment.dto.js';
 
@@ -10,8 +14,10 @@ import type { UpdateCommentDto } from './dto/update-comment.dto.js';
 export class CommentsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: CreateCommentDto) {
-    return this.prisma.comment.create({ data });
+  create(data: CreateCommentDto, user: CurrentUser) {
+    return this.prisma.comment.create({
+      data: { ...data, userId: user.id },
+    });
   }
 
   async findAll(query: PaginationQueryDto) {
@@ -44,14 +50,27 @@ export class CommentsService {
     return comment;
   }
 
-  async update(id: string, data: UpdateCommentDto) {
-    await this.findOne(id);
+  async update(id: string, data: UpdateCommentDto, user: CurrentUser) {
+    const comment = await this.findOne(id);
+    assertOwner(
+      comment.userId,
+      user,
+      'Solo el autor o un administrador puede editar este comentario',
+    );
 
-    return this.prisma.comment.update({ where: { id }, data });
+    return this.prisma.comment.update({
+      where: { id },
+      data: { ...data, edited_at: new Date() },
+    });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(id: string, user: CurrentUser) {
+    const comment = await this.findOne(id);
+    assertOwner(
+      comment.userId,
+      user,
+      'Solo el autor o un administrador puede eliminar este comentario',
+    );
 
     return this.prisma.comment.delete({ where: { id } });
   }

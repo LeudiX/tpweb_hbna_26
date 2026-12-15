@@ -107,9 +107,31 @@ export const reportSchema = z.object({
   reason: text("Debe introducir el motivo de la denuncia.", 1000),
 });
 export const loginSchema = z.object({
-  email: z.string().trim().email("Introduce un correo válido."),
-  password: z.string().min(1, "Introduce la contraseña de demostración."),
+  identifier: z
+    .string()
+    .trim()
+    .min(1, "Introduce tu correo o nombre de usuario.")
+    .max(120, "No puede superar los 120 caracteres."),
+  password: z.string().min(1, "Introduce la contraseña."),
 });
+export const registerSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Introduce tu nombre completo.")
+    .max(120, "No puede superar los 120 caracteres."),
+  email: z.string().trim().email("Introduce un correo válido."),
+  lapel: z
+    .string()
+    .trim()
+    .min(1, "Introduce tu número de solapa.")
+    .max(40, "No puede superar los 40 caracteres."),
+  password: z
+    .string()
+    .min(8, "La contraseña debe tener al menos 8 caracteres.")
+    .max(72, "La contraseña no puede superar los 72 caracteres."),
+});
+export type RegisterValues = z.infer<typeof registerSchema>;
 export const userActionSchema = (blocking: boolean) =>
   z.object({
     reason: blocking

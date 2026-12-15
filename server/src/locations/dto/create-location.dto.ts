@@ -8,6 +8,10 @@ export const createLocationSchema = z.object({
   latitude: z.number().describe('The latitude of the location'),
   longitude: z.number().describe('The longitude of the location'),
   its_official: z.boolean().describe('Indicates if the location is official'),
+  address: z.string().trim().optional().describe('Human readable address'),
+  hours: z.string().trim().optional().describe('Opening hours'),
+  visits: z.number().int().min(0).optional().describe('Illustrative visit counter'),
+  art: z.string().trim().min(1).optional().describe('Illustration identifier'),
 });
 
 export type CreateLocationDto = z.infer<typeof createLocationSchema>;
