@@ -61,7 +61,7 @@ export default function NoticiaForm({ onGuardar, itemEditando }) {
           {errors.contenido && <span className="error-text">{errors.contenido.message}</span>}
         </div>
         <div className="form-buttons">
-          <button type="submit" className="btn-success">Publicar Noticia</button>
+          <button type="submit" className="btn-success" style={{ marginTop: '1rem', width: "100%"}}>Publicar Noticia</button>
         </div>
       </form>
     </section>
