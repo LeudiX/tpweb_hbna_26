@@ -178,8 +178,8 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': False, # No rotar tokens de refresco
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': False, 
-    'USER_ID_FIELD': 'ci',     # Campo de identificación del usuario (ci)
-    'USER_ID_CLAIM': 'ci',     
+    'USER_ID_FIELD': 'id',
+    'USER_ID_CLAIM': 'user_id',    
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
     'VERIFYING_KEY': None,

@@ -55,7 +55,7 @@ export default function DepartamentosAdminPage() {
     cargar();
   };
 
-  // NUEVA FUNCIÓN: Eliminar masivo
+  // Eliminar masivo
   const handleEliminarMasivo = async () => {
     if (!window.confirm(`¿Seguro que quieres eliminar ${selectedIds.length} departamentos?`)) return;
     try {
