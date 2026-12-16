@@ -170,7 +170,7 @@ export default function NoticiasPage() {
         >
           Anterior
         </button>
-        <span>Página {page}</span>
+        <span>{page}</span>
         <button
           className="btn-outline"
           disabled={!haySiguiente || cargando}

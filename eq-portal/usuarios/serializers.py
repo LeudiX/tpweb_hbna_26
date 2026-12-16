@@ -12,26 +12,32 @@ def validar_password(value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos una letra mayúscula."
         )
+    
     if not re.search(r'[0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un número."
         )
+    
     if not re.search(r'[^A-Za-z0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un carácter especial."
         )
+    
     if len(value) < 8:
         raise serializers.ValidationError(
             "La contraseña debe tener al menos 8 caracteres."
         )
+    
     return value
 
 # Mixin con las validaciones 
 class UsuarioValidationMixin:
+    
     # Declaramos los campos explícitamente para controlar su obligatoriedad
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     ci = serializers.CharField(max_length=11)
+
     password = serializers.CharField(
         write_only=True,
         allow_blank=True, # Permite que la contraseña esté en blanco para la edición, pero no para la creación
@@ -41,23 +47,30 @@ class UsuarioValidationMixin:
 
     # Validaciones para el campo username
     def validate_username(self, value):
+        
         value = value.strip()
+
         if len(value) < 4 or len(value) > 150:
             raise serializers.ValidationError(
                 "El usuario debe tener entre 4 y 150 caracteres."
             )
+        
         if not re.match(r'^[\w.@+-]+$', value):
             raise serializers.ValidationError(
                 "El usuario solo puede contener letras, números y @/./+/-/_."
             )
+        
         # Unicidad global en la tabla Usuario (afecta a Admin y Editor)
+        # Para saber si el nombre de usuario existe
         qs = Usuario.objects.filter(username__iexact=value)
+
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese nombre de usuario."
             )
+        
         return value
     
     # Validaciones para el campo CI
@@ -69,14 +82,18 @@ class UsuarioValidationMixin:
                 "El CI debe tener exactamente 11 dígitos numéricos."
             )
         
+        # Si hay algún usuario que tiene el ci lo guardamos
         qs = Usuario.objects.filter(ci=value)
+        
         
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
+
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese CI."
             )
+        
         return value
     
     # Validaciones para el campo email
