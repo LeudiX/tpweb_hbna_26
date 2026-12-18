@@ -134,6 +134,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
 # Configuración de WhiteNoise para producción (Django 4.2+)
 STORAGES = {
     "default": {
@@ -163,17 +167,34 @@ AUTH_USER_MODEL = 'usuarios.Usuario'
 # Configuración de la API REST Framework
 # REST Framework con Simple JWT para los tokens de autenticación, los permisos con IsAuthenticated y la paginación de resultados con PageNumberPagination 6.
 REST_FRAMEWORK = {
+
+    # Config de Rest para el TOKEN
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+
+    # Config de Rest para los permisos que se deben tener para acceder a la API
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+
+    # Config de Rest para la paginación
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 6,   
+    'PAGE_SIZE': 6,  
+
+    # Config de rest para drf-spectacular
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-REST_FRAMEWORK['DEFAULT_SCHEMA_CLASS'] = 'drf_spectacular.openapi.AutoSchema'
+# Configuraciones para dfr-spectacular
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Portal FTI API",
+    "DESCRIPTION": "Documentación de la API del Portal Web de la Facultad de Tecnologías Interactivas de la Universidad de las Ciencias Informáticas.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Evita warnings de operaciones duplicadas si tienes varios serializers
+    "COMPONENT_SPLIT_REQUEST": True,
+}
 
 # JWT
 from datetime import timedelta

@@ -33,7 +33,7 @@ urlpatterns = [
     #Refrescar el token que se está enviando para acceder.
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
-    # Ruta para visualizar spectacular la docu de la api
+    # Ruta para visualizar spectacular la docu de la api y scalar
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', scalar_docs, name='docs'),
 ]
