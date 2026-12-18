@@ -59,7 +59,7 @@ export default function EventoForm({ onGuardar }) {
         </div>
 
         <div className="form-buttons">
-          <button type="submit" className="btn-success">
+          <button type="submit" className="btn-success" style={{ marginTop: '1rem', width: "100%"}}>
             {itemEditando ? "Guardar Cambios" : "Crear Evento"}
           </button>
           {itemEditando && (

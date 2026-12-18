@@ -29,6 +29,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
 ]
+
 CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app', 'https://fti-hvr5q14v3-jmugarte04-4427s-projects.vercel.app']
 
 CORS_ALLOW_METHODS = [
@@ -54,6 +55,7 @@ INSTALLED_APPS = [
     'noticias',
     'stats',
     'institucional',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -132,6 +134,10 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
 # Configuración de WhiteNoise para producción (Django 4.2+)
 STORAGES = {
     "default": {
@@ -150,6 +156,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
+
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^https://.*\.vercel\.app$",
 ]
@@ -160,14 +167,33 @@ AUTH_USER_MODEL = 'usuarios.Usuario'
 # Configuración de la API REST Framework
 # REST Framework con Simple JWT para los tokens de autenticación, los permisos con IsAuthenticated y la paginación de resultados con PageNumberPagination 6.
 REST_FRAMEWORK = {
+
+    # Config de Rest para el TOKEN
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+
+    # Config de Rest para los permisos que se deben tener para acceder a la API
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+
+    # Config de Rest para la paginación
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 6, 
+    'PAGE_SIZE': 6,  
+
+    # Config de rest para drf-spectacular
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Configuraciones para dfr-spectacular
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Portal FTI API",
+    "DESCRIPTION": "Documentación de la API del Portal Web de la Facultad de Tecnologías Interactivas de la Universidad de las Ciencias Informáticas.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Evita warnings de operaciones duplicadas si tienes varios serializers
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 # JWT
@@ -178,8 +204,8 @@ SIMPLE_JWT = {
     'ROTATE_REFRESH_TOKENS': False, # No rotar tokens de refresco
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': False, 
-    'USER_ID_FIELD': 'ci',     # Campo de identificación del usuario (ci)
-    'USER_ID_CLAIM': 'ci',     
+    'USER_ID_FIELD': 'id',
+    'USER_ID_CLAIM': 'user_id',    
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
     'VERIFYING_KEY': None,
@@ -200,3 +226,4 @@ SESSION_COOKIE_SAMESITE = 'None'
 CSRF_COOKIE_SAMESITE = 'None'
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+

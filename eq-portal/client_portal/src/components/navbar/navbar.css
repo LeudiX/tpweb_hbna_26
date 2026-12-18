@@ -97,6 +97,24 @@
   outline-offset: -2px; 
 }
 
+/* BOTÓN DE INICIO DE SESIÓN */
+.enlace-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-light);
+  font-weight: 700;
+}
+
+.enlace-login svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.enlace-login:hover {
+  color: white;
+}
+
 /* NAVBAR (ESCRITORIO) */
 @media (min-width: 768px) {
   .boton-menu {
@@ -137,5 +155,20 @@
   .enlace:focus-visible {
     outline: 2px solid var(--color-light);
     outline-offset: 4px;
+  }
+
+  /* Boton de inicio de sessión para desktop */
+  .enlace-login {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid rgba(220, 239, 169, 0.55);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .enlace-login:hover {
+    background-color: rgba(220, 239, 169, 0.12);
+    border-color: var(--color-light);
+    color: white;
   }
 }
