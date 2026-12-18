@@ -29,6 +29,11 @@ export const eliminarCentro = async (id) => {
   await apiClient.delete(`/institucional/centros/${id}/`);
 };
 
+export const eliminarCentrosMasivo = async (ids) => {
+  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  return res.data;
+};
+
 // Feu
 export const obtenerFeu = async () => {
   const res = await apiClient.get('/institucional/feu/');
@@ -45,6 +50,11 @@ export const actualizarFeu = async (id, datos) => {
 };
 export const eliminarFeu = async (id) => {
   await apiClient.delete(`/institucional/feu/${id}/`);
+};
+
+export const eliminarFEUMasivo = async (ids) => {
+  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  return res.data;
 };
 
 // Departamentos
@@ -107,4 +117,9 @@ export const obtenerConsejo = async () => {
   const res = await apiClient.get('/institucional/consejo/');
   const lista = res.data.results ? res.data.results : res.data;
   return lista.map(adaptarFoto);
+};
+
+export const eliminarConsejoMasivo = async (ids) => {
+  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  return res.data;
 };

@@ -25,20 +25,29 @@ export const crearEditor = async (datosEditor) => {
 };
 
 // Eliminar un editor por su CI (que es su PK)
-export const eliminarEditor = async (ci) => {
+export const eliminarEditor = async (id) => {
   try {
     // Como definimos el CI como llave primaria, la URL queda: /editores/12345678/
-    await apiClient.delete(`/usuarios/editores/${ci}/`);
+    await apiClient.delete(`/usuarios/editores/${id}/`);
   } catch (error) {
     console.error("Error al eliminar editor:", error);
     throw error;
   }
 };
 
-export const actualizarEditor = async (ci, datos) => {
-  // Usamos PUT para actualizar (o PATCH si solo envías algunos campos)
-  const respuesta = await apiClient.put(`/usuarios/editores/${ci}/`, datos);
-  return respuesta.data;
+export const actualizarEditor = async (id, datos) => {
+  try {
+    const respuesta = await apiClient.patch(`/usuarios/editores/${id}/`, datos);
+    return respuesta.data;
+  } catch (error) {
+    console.error("Error al actualizar editor:", error.response?.data || error);
+    throw error;
+  }
+};
+
+export const eliminarEditoresMasivo = async (ids) => {
+  const res = await apiClient.post('/usuarios/editores/bulk-delete/', { ids });
+  return res.data;
 };
 
 // Funciones para manejar las resquest de los usuarios administradores
@@ -52,12 +61,21 @@ export const crearAdministrador = async (datos) => {
   return respuesta.data;
 };
 
-export const eliminarAdministrador = async (ci) => {
-  await apiClient.delete(`/usuarios/administradores/${ci}/`);
+export const eliminarAdministrador = async (id) => {
+  await apiClient.delete(`/usuarios/administradores/${id}/`);
 };
 
-export const actualizarAdministrador = async (ci, datos) => {
-  const respuesta = await apiClient.put(`/usuarios/administradores/${ci}/`, datos);
-  return respuesta.data;
+export const actualizarAdministrador = async (id, datos) => {
+  try {
+    const respuesta = await apiClient.patch(`/usuarios/administradores/${id}/`, datos);
+    return respuesta.data;
+  } catch (error) {
+    console.error("Error al actualizar administrador:", error.response?.data || error);
+    throw error;
+  }
 };
 
+export const eliminarAdministradoresMasivo = async (ids) => {
+  const res = await apiClient.post('/usuarios/administradores/bulk-delete/', { ids });
+  return res.data;
+};

@@ -23,3 +23,19 @@ export const schemaRegistro = z.object({
   message: "Las contraseñas no coinciden",
   path: ["confirmPassword"], // Esto hace que el error aparezca en el input de confirmación
 });
+
+export const schemaEditarUsuario = z.object({
+  username: z.string().min(4).max(150),
+  email: z.string().email(),
+  ci: z.string().regex(/^\d{11}$/, "El CI debe tener 11 dígitos"),
+  password: z.string().optional().or(z.literal("")),
+  confirmPassword: z.string().optional().or(z.literal("")),
+}).refine((data) => {
+  // Si no se escribe contraseña, no validar reglas
+  if (!data.password) return true;
+  return true; // aquí podrías validar mayúscula, número, especial, etc.
+}, { path: ["password"], message: "Contraseña inválida" })
+.refine((data) => {
+  if (!data.password && !data.confirmPassword) return true;
+  return data.password === data.confirmPassword;
+}, { path: ["confirmPassword"], message: "Las contraseñas no coinciden" });

@@ -12,74 +12,90 @@ def validar_password(value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos una letra mayúscula."
         )
+    
     if not re.search(r'[0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un número."
         )
+    
     if not re.search(r'[^A-Za-z0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un carácter especial."
         )
+    
     if len(value) < 8:
         raise serializers.ValidationError(
             "La contraseña debe tener al menos 8 caracteres."
         )
+    
     return value
 
 # Mixin con las validaciones 
 class UsuarioValidationMixin:
+    
     # Declaramos los campos explícitamente para controlar su obligatoriedad
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     ci = serializers.CharField(max_length=11)
+
     password = serializers.CharField(
         write_only=True,
+        allow_blank=True, # Permite que la contraseña esté en blanco para la edición, pero no para la creación
         required=False,  # En edición puede no enviarse; en creación lo exigimos en validate()
         style={'input_type': 'password'}
     )
 
     # Validaciones para el campo username
     def validate_username(self, value):
+        
         value = value.strip()
+
         if len(value) < 4 or len(value) > 150:
             raise serializers.ValidationError(
                 "El usuario debe tener entre 4 y 150 caracteres."
             )
+        
         if not re.match(r'^[\w.@+-]+$', value):
             raise serializers.ValidationError(
                 "El usuario solo puede contener letras, números y @/./+/-/_."
             )
+        
         # Unicidad global en la tabla Usuario (afecta a Admin y Editor)
+        # Para saber si el nombre de usuario existe
         qs = Usuario.objects.filter(username__iexact=value)
+
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese nombre de usuario."
             )
+        
         return value
     
     # Validaciones para el campo CI
     def validate_ci(self, value):
         value = value.strip()
+
         if not re.fullmatch(r'\d{11}', value):
             raise serializers.ValidationError(
                 "El CI debe tener exactamente 11 dígitos numéricos."
             )
-        # El CI es llave primaria: no debe cambiarse en una edición
-        if self.instance and value != self.instance.ci:
-            raise serializers.ValidationError(
-                "El CI es la llave primaria y no se puede modificar."
-            )
+        
+        # Si hay algún usuario que tiene el ci lo guardamos
         qs = Usuario.objects.filter(ci=value)
+        
+        
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
+
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese CI."
             )
+        
         return value
-
+    
     # Validaciones para el campo email
     def validate_email(self, value):
         value = value.strip().lower()
@@ -94,6 +110,8 @@ class UsuarioValidationMixin:
 
     # Validaciones para el campo password que usa la función creada
     def validate_password(self, value):
+        if not value:  # vacío o None => no se cambia la contraseña
+            return value
         return validar_password(value)
     
     # Validaciones para que la contraseña se obligatoria solo para cuando se el método de creación
@@ -109,17 +127,12 @@ class UsuarioValidationMixin:
     def update(self, instance, validated_data):
         password = validated_data.pop('password', None)
 
-        # Recorre los valores actualizados y los guarda en la instancia, sin modificar el ci
         for attr, value in validated_data.items():
-            # No permitimos modificar la PK desde el serializer
-            if attr != 'ci':
-                setattr(instance, attr, value)
-        
-        # Si la contraseña está siendo actualizada, lo guardamos también en la instancia
+            setattr(instance, attr, value)
+
         if password:
             instance.set_password(password)
-        
-        # Guardamos la instancia y la retornamos
+
         instance.save()
         return instance
 
@@ -128,7 +141,8 @@ class AdministradorSerializer(UsuarioValidationMixin, serializers.ModelSerialize
     # Definimos a que modelo hace referencia y los campos que debe mostrarse en el JSON
     class Meta:
         model = Administrador
-        fields = ['username', 'email', 'ci', 'password']
+        fields = ['id', 'username', 'email', 'ci', 'password']
+        read_only_fields = ['id']
 
     # Para guardar cualquier registro con .save(), el la data pasa primero por este método, para luego ir salvar en el modelo
     # Función para crear un nuevo administrador, encriptando la contraseña y guardando la info en la BD
@@ -154,7 +168,8 @@ class EditorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Editor
-        fields = ['username', 'email', 'ci', 'password']
+        fields = ['id', 'username', 'email', 'ci', 'password']
+        read_only_fields = ['id']
 
     def create(self, validated_data):
         password = validated_data.pop('password')
