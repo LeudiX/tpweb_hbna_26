@@ -1,11 +1,15 @@
 import apiClient from './apiClient';
 
 // Funciones para manejar las resquest de los usuarios editores
-export const obtenerEditores = async () => {
+export const obtenerEditores = async (page = 1) => {
   try {
-    const respuesta = await apiClient.get('/usuarios/editores/');
-    // Manejamos la paginación de Django (si la tiene)
-    return respuesta.data.results ? respuesta.data.results : respuesta.data;
+    const respuesta = await apiClient.get(`/usuarios/editores/?page=${page}`);
+    const datos = respuesta.data;
+    return {
+      editores: datos.results ? datos.results : datos,
+      haySiguiente: datos.next !== null && datos.next !== undefined,
+      hayAnterior: datos.previous !== null && datos.previous !== undefined,
+    };
   } catch (error) {
     console.error("Error al obtener editores:", error);
     throw error;
@@ -51,9 +55,14 @@ export const eliminarEditoresMasivo = async (ids) => {
 };
 
 // Funciones para manejar las resquest de los usuarios administradores
-export const obtenerAdministradores = async () => {
-  const respuesta = await apiClient.get('/usuarios/administradores/');
-  return respuesta.data.results ? respuesta.data.results : respuesta.data;
+export const obtenerAdministradores = async (page = 1) => {
+  const respuesta = await apiClient.get(`/usuarios/administradores/?page=${page}`);
+  const datos = respuesta.data;
+  return {
+    administradores: datos.results ? datos.results : datos,
+    haySiguiente: datos.next !== null && datos.next !== undefined,
+    hayAnterior: datos.previous !== null && datos.previous !== undefined,
+  };
 };
 
 export const crearAdministrador = async (datos) => {

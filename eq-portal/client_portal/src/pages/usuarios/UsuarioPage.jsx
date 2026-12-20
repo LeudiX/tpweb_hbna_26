@@ -31,6 +31,11 @@ export default function UsuariosPage({ tipo }) {
   const [itemEditando, setItemEditando] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // Paginación
+  const [page, setPage] = useState(1);
+  const [haySiguiente, setHaySiguiente] = useState(false);
+  const [hayAnterior, setHayAnterior] = useState(false);
+
   const mostrarMensaje = (texto) => {
     setMensajeExito(texto);
     setTimeout(() => setMensajeExito(""), 3000);
@@ -41,18 +46,20 @@ export default function UsuariosPage({ tipo }) {
     setTimeout(() => setMensajeError(""), 4000);
   };
 
-  const cargarDatos = async () => {
+  const cargarDatos = async (pagina = page) => {
     try {
       setCargando(true);
-      const datos = esEditor
-        ? await obtenerEditores()
-        : await obtenerAdministradores();
+      const resultado = esEditor
+        ? await obtenerEditores(pagina)
+        : await obtenerAdministradores(pagina);
 
-      setUsuarios(datos);
+      setUsuarios(esEditor ? resultado.editores : resultado.administradores);
+      setHaySiguiente(resultado.haySiguiente);
+      setHayAnterior(resultado.hayAnterior);
 
       // Limpiar seleccionados que ya no existan
       setSelectedIds((prev) =>
-        prev.filter((id) => datos.some((u) => u.id === id))
+        prev.filter((id) => (esEditor ? resultado.editores : resultado.administradores).some((u) => u.id === id))
       );
     } catch (error) {
       console.error(error);
@@ -63,8 +70,8 @@ export default function UsuariosPage({ tipo }) {
 
   useEffect(() => {
     setSelectedIds([]);
-    cargarDatos();
-  }, [tipo]);
+    cargarDatos(page);
+  }, [tipo, page]);
 
   const handleGuardar = async (formData) => {
     const { confirmPassword, password, ...resto } = formData;
@@ -87,7 +94,7 @@ export default function UsuariosPage({ tipo }) {
 
       setItemEditando(null);
       setIsModalOpen(false);
-      await cargarDatos();
+      await cargarDatos(page);
 
       mostrarMensaje(
         esEdicion
@@ -117,7 +124,7 @@ export default function UsuariosPage({ tipo }) {
       else await eliminarAdministrador(id);
 
       setSelectedIds((prev) => prev.filter((x) => x !== id));
-      await cargarDatos();
+      await cargarDatos(page);
 
       mostrarMensaje(
         `${esEditor ? "Editor" : "Administrador"} eliminado correctamente.`
@@ -146,7 +153,7 @@ export default function UsuariosPage({ tipo }) {
       else await eliminarAdministradoresMasivo(selectedIds);
 
       setSelectedIds([]);
-      await cargarDatos();
+      await cargarDatos(page);
 
       mostrarMensaje(
         `${cantidad} ${esEditor ? "editores" : "administradores"} eliminados correctamente.`
@@ -218,6 +225,25 @@ export default function UsuariosPage({ tipo }) {
         selectedIds={selectedIds}
         setSelectedIds={setSelectedIds}
       />
+
+      {/* Controles de paginación */}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "1rem", marginTop: "1.5rem" }}>
+        <button
+          className="btn-outline"
+          disabled={!hayAnterior || cargando}
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+        >
+          Anterior
+        </button>
+        <span>Página {page}</span>
+        <button
+          className="btn-outline"
+          disabled={!haySiguiente || cargando}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Siguiente
+        </button>
+      </div>
 
       <UsuarioModal
         isOpen={isModalOpen}
