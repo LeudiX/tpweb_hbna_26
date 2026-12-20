@@ -12,9 +12,14 @@ const adaptarFoto = (miembro) => {
 };
 
 // Centros
-export const obtenerCentros = async () => {
-  const res = await apiClient.get('/institucional/centros/');
-  return res.data.results ? res.data.results : res.data;
+export const obtenerCentros = async (page = 1) => {
+  const res = await apiClient.get(`/institucional/centros/?page=${page}`);
+  const datos = res.data;
+  return {
+    centros: datos.results ? datos.results : datos,
+    haySiguiente: datos.next !== null && datos.next !== undefined,
+    hayAnterior: datos.previous !== null && datos.previous !== undefined,
+  };
 };
 
 export const crearCentro = async (datos) => {
@@ -30,14 +35,19 @@ export const eliminarCentro = async (id) => {
 };
 
 export const eliminarCentrosMasivo = async (ids) => {
-  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  const res = await apiClient.post('/institucional/centros/bulk-delete/', { ids });
   return res.data;
 };
 
 // Feu
-export const obtenerFeu = async () => {
-  const res = await apiClient.get('/institucional/feu/');
-  return res.data.results ? res.data.results : res.data;
+export const obtenerFeu = async (page = 1) => {
+  const res = await apiClient.get(`/institucional/feu/?page=${page}`);
+  const datos = res.data;
+  return {
+    feu: datos.results ? datos.results : datos,
+    haySiguiente: datos.next !== null && datos.next !== undefined,
+    hayAnterior: datos.previous !== null && datos.previous !== undefined,
+  };
 };
 
 export const crearFeu = async (datos) => {
@@ -53,7 +63,7 @@ export const eliminarFeu = async (id) => {
 };
 
 export const eliminarFEUMasivo = async (ids) => {
-  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  const res = await apiClient.post('/institucional/feu/bulk-delete/', { ids });
   return res.data;
 };
 
@@ -63,9 +73,14 @@ export const crearDepartamento = async (datos) => {
   return res.data;
 };
 
-export const obtenerDepartamentos = async () => {
-  const res = await apiClient.get('/institucional/departamentos/');
-  return res.data.results ? res.data.results : res.data;
+export const obtenerDepartamentos = async (page = 1) => {
+  const res = await apiClient.get(`/institucional/departamentos/?page=${page}`);
+  const datos = res.data;
+  return {
+    departamentos: datos.results ? datos.results : datos,
+    haySiguiente: datos.next !== null && datos.next !== undefined,
+    hayAnterior: datos.previous !== null && datos.previous !== undefined,
+  };
 };
 
 export const actualizarDepartamento = async (id, datos) => {
@@ -113,13 +128,18 @@ export const eliminarConsejo = async (id) => {
   await apiClient.delete(`/institucional/consejo/${id}/`);
 };
 
-export const obtenerConsejo = async () => {
-  const res = await apiClient.get('/institucional/consejo/');
-  const lista = res.data.results ? res.data.results : res.data;
-  return lista.map(adaptarFoto);
+export const obtenerConsejo = async (page = 1) => {
+  const res = await apiClient.get(`/institucional/consejo/?page=${page}`);
+  const datos = res.data;
+  const lista = datos.results ? datos.results : datos;
+  return {
+    consejo: lista.map(adaptarFoto),
+    haySiguiente: datos.next !== null && datos.next !== undefined,
+    hayAnterior: datos.previous !== null && datos.previous !== undefined,
+  };
 };
 
 export const eliminarConsejoMasivo = async (ids) => {
-  const res = await apiClient.post('/institucional/departamentos/bulk-delete/', { ids });
+  const res = await apiClient.post('/institucional/consejo/bulk-delete/', { ids });
   return res.data;
 };
