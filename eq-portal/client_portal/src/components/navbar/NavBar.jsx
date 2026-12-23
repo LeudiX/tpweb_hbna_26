@@ -1,9 +1,19 @@
 import { useState } from "react";
-import {  Link } from "react-router-dom";
+import { Link } from "react-router-dom";
+
+// Font Awesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faRightToBracket } from "@fortawesome/free-solid-svg-icons";
+
+// Estilos
 import "./navbar.css";
+
+// Componentes
 import Logo from "../logo/Logo";
 
-{/* Enlaces de navegación, array con los datos de cada enlace */}
+// Contexto
+import { useAuth } from "../../context/AuthContext";
+
 const navLinks = [
   { label: "Facultad", href: "#facultad" },
   { label: "Noticias", href: "#noticias" },
@@ -13,12 +23,9 @@ const navLinks = [
 ];
 
 export default function Navbar() {
-
-  /* Estado para controlar si el menú de navegación está abierto o cerrado*/
   const [menuOpen, setMenuOpen] = useState(false);
-  
-  /* Función para cerrar el menú de hamburguesa */
   const closeMenu = () => setMenuOpen(false);
+  const { user } = useAuth();
 
   return (
     <header className="navbar">
@@ -38,13 +45,25 @@ export default function Navbar() {
           ☰
         </button>
 
-        {/* Enlaces del Menú cuando se presiona el botón de hamburguesa */}
+        {/* Enlaces del Menú */}
         <nav className={`menu-navegacion ${menuOpen ? "abierto" : ""}`}>
           {navLinks.map((link) => (
             <a key={link.href} href={link.href} className="enlace" onClick={closeMenu}>
               {link.label}
             </a>
           ))}
+
+          {/* Botón único: Panel si está logueado, Iniciar sesión si no */}
+          {user ? (
+            <Link to="/dashboard" className="enlace enlace-login" onClick={closeMenu}>
+              Panel
+            </Link>
+          ) : (
+            <Link to="/login" className="enlace enlace-login" onClick={closeMenu}>
+              <FontAwesomeIcon icon={faRightToBracket} />
+              Iniciar sesión
+            </Link>
+          )}
         </nav>
       </div>
     </header>

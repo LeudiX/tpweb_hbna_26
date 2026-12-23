@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { crearFeu, eliminarFeu, actualizarFeu, obtenerFeu } from "../../services/institucionalService";
+import { crearFeu, eliminarFeu, actualizarFeu, obtenerFeu, eliminarFEUMasivo } from "../../services/institucionalService";
 import FeuForm from "../../components/formularios/FeuForm";
 import FeuTable from "../../components/tablas/feu/FeuTable";
 
@@ -8,40 +8,134 @@ export default function FeuAdminPage() {
   const [cargando, setCargando] = useState(true);
   const [itemEditando, setItemEditando] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [mensajeExito, setMensajeExito] = useState("");
+  const [mensajeError, setMensajeError] = useState("");
 
-  const cargar = async () => {
-    try {
-      setCargando(true);
-      const res = await obtenerFeu();
-      setDatos(res);
-    } catch (error) { console.error(error); } finally { setCargando(false); }
+  // Paginación
+  const [page, setPage] = useState(1);
+  const [haySiguiente, setHaySiguiente] = useState(false);
+  const [hayAnterior, setHayAnterior] = useState(false);
+
+  const mostrarMensaje = (texto) => {
+    setMensajeExito(texto);
+    setTimeout(() => setMensajeExito(""), 3000);
+  };
+  const mostrarError = (texto) => {
+    setMensajeError(texto);
+    setTimeout(() => setMensajeError(""), 4000);
   };
 
-  useEffect(() => { cargar(); }, []);
+  const cargar = async (pagina = page) => {
+    try {
+      setCargando(true);
+      const res = await obtenerFeu(pagina);
+      setDatos(res.feu);
+      setHaySiguiente(res.haySiguiente);
+      setHayAnterior(res.hayAnterior);
+      setSelectedIds([]);
+    } catch (error) {
+      console.error(error);
+      mostrarError("No se pudieron cargar los miembros FEU.");
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  useEffect(() => { cargar(page); }, [page]);
 
   const handleGuardar = async (formData) => {
     try {
-      if (itemEditando) await actualizarFeu(itemEditando.id, formData);
-      else await crearFeu(formData);
-      setItemEditando(null); setIsModalOpen(false); cargar();
+      if (itemEditando) {
+        await actualizarFeu(itemEditando.id, formData);
+      } else {
+        await crearFeu(formData);
+      }
+      setItemEditando(null);
+      setIsModalOpen(false);
+      await cargar(page);
+      mostrarMensaje(
+        itemEditando ? "Miembro FEU actualizado correctamente." : "Miembro FEU creado correctamente."
+      );
       return true;
-    } catch (error) { alert("Error al guardar secretario"); return false; }
+    } catch (error) {
+      console.error("Error al guardar miembro FEU:", error.response?.data || error);
+      const data = error.response?.data;
+      let textoError = "Error al guardar miembro FEU.";
+      if (data && typeof data === "object") {
+        textoError = Object.entries(data)
+          .map(([campo, msgs]) => `${campo}: ${Array.isArray(msgs) ? msgs.join(" ") : msgs}`)
+          .join(" | ");
+      }
+      mostrarError(textoError);
+      return false;
+    }
   };
 
   const handleEliminar = async (id) => {
     if (!window.confirm("¿Eliminar este miembro?")) return;
-    await eliminarFeu(id);
-    cargar();
+    try {
+      await eliminarFeu(id);
+      setSelectedIds((prev) => prev.filter((x) => x !== id));
+      await cargar(page);
+      mostrarMensaje("Miembro FEU eliminado correctamente.");
+    } catch (error) {
+      console.error("Error al eliminar miembro FEU:", error.response?.data || error);
+      mostrarError("No se pudo eliminar el miembro FEU.");
+    }
+  };
+
+  const handleEliminarMasivo = async () => {
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(`¿Seguro que quieres eliminar ${selectedIds.length} miembros FEU?`)) return;
+    try {
+      await eliminarFEUMasivo(selectedIds);
+      setSelectedIds([]);
+      await cargar(page);
+      mostrarMensaje(`${selectedIds.length} miembros FEU eliminados correctamente.`);
+    } catch (error) {
+      console.error("Error al eliminar miembros FEU:", error.response?.data || error);
+      mostrarError("No se pudieron eliminar los miembros FEU seleccionados.");
+    }
   };
 
   return (
     <div>
+      {mensajeExito && <div className="toast-success" role="status">{mensajeExito}</div>}
+      {mensajeError && <div className="toast-error" role="alert">{mensajeError}</div>}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 className="dashboard-title" style={{ margin: 0 }}>Gestión de miembros del secretariado de la FEU</h1>
-        <button onClick={() => { setItemEditando(null); setIsModalOpen(true); }} className="btn-success">+ Nuevo Secretario de la FEU</button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          {selectedIds.length > 0 && (
+            <button onClick={handleEliminarMasivo} className="btn-danger">
+              Eliminar Seleccionados ({selectedIds.length})
+            </button>
+          )}
+          <button onClick={() => { setItemEditando(null); setIsModalOpen(true); }} className="btn-success">+ Nuevo Secretario de la FEU</button>
+        </div>
       </div>
 
-      <FeuTable datos={datos} onEditar={(d) => { setItemEditando(d); setIsModalOpen(true); }} onEliminar={handleEliminar} cargando={cargando} />
+      <FeuTable datos={datos} onEditar={(d) => { setItemEditando(d); setIsModalOpen(true); }} onEliminar={handleEliminar} cargando={cargando} selectedIds={selectedIds} setSelectedIds={setSelectedIds} />
+
+      {/* Controles de paginación */}
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "1rem", marginTop: "1.5rem" }}>
+        <button
+          className="btn-outline"
+          disabled={!hayAnterior || cargando}
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+        >
+          Anterior
+        </button>
+        <span>Página {page}</span>
+        <button
+          className="btn-outline"
+          disabled={!haySiguiente || cargando}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Siguiente
+        </button>
+      </div>
 
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>

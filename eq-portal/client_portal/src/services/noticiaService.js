@@ -92,3 +92,8 @@ export const actualizarNoticiaAdmin = async (id, datos, archivoImagen) => {
   });
   return respuesta.data;
 };
+
+export const eliminarNoticiasMasivo = async (ids) => {
+  const res = await apiClient.post('/noticias/noticias/bulk-delete/', { ids });
+  return res.data;
+};
