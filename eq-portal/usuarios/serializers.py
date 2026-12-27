@@ -183,6 +183,56 @@ class EditorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
         editor.save()
         return editor
 
+# Serializador para el alta unificada: recibe el rol y crea un Administrador o un Editor.
+class UsuarioCreateSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
+    rol = serializers.ChoiceField(
+        choices=[('admin', 'Administrador'), ('editor', 'Editor')],
+        required=True,
+        help_text="Rol del usuario: admin o editor.",
+    )
+
+    class Meta:
+        model = Usuario
+        fields = ['username', 'email', 'ci', 'password', 'rol']
+        read_only_fields = ['id']
+
+    def create(self, validated_data):
+        # Separamos el rol y la contraseña para crear el modelo correspondiente.
+        rol = validated_data.pop('rol')
+        password = validated_data.pop('password')
+
+        modelo = Administrador if rol == 'admin' else Editor
+        usuario = modelo(**validated_data)
+
+        # Encriptamos la contraseña y aplicamos los permisos según el rol.
+        usuario.set_password(password)
+        usuario.is_staff = True
+        usuario.is_superuser = (rol == 'admin')
+
+        usuario.save()
+        return usuario
+
+# Serializador para listar y editar usuarios. El rol se devuelve como salida.
+class UsuarioSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
+    rol = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Usuario
+        fields = ['id', 'username', 'email', 'ci', 'password', 'rol']
+        read_only_fields = ['id']
+
+    def get_rol(self, obj):
+        # El queryset unificado puede traer Usuario, Administrador o Editor.
+        if isinstance(obj, Administrador):
+            return 'admin'
+        if isinstance(obj, Editor):
+            return 'editor'
+        if hasattr(obj, 'administrador'):
+            return 'admin'
+        if hasattr(obj, 'editor'):
+            return 'editor'
+        return None
+
 # Clase para personalizar el token JWT y agregar información adicional como el rol del usuario (administrador o editor) al token.
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod

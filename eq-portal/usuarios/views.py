@@ -7,9 +7,14 @@ from django.db.models.deletion import ProtectedError
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 # .directorio significa de la carpeta actual
-from .models import Administrador, Editor
-from .serializers import AdministradorSerializer, EditorSerializer
-from .permissions import IsAdministrador, IsAdminOEditor
+from .models import Administrador, Editor, Usuario
+from .serializers import (
+    AdministradorSerializer,
+    EditorSerializer,
+    UsuarioCreateSerializer,
+    UsuarioSerializer,
+)
+from .permissions import IsAdministrador
 
 
 @extend_schema_view(
@@ -140,7 +145,7 @@ class AdministradorViewSet(viewsets.ModelViewSet):
 class EditorViewSet(viewsets.ModelViewSet):
     queryset = Editor.objects.all()
     serializer_class = EditorSerializer
-    permission_classes = [IsAdminOEditor] 
+    permission_classes = [IsAdministrador] 
 
     @extend_schema(
         summary="Eliminar editores en masa",
@@ -171,6 +176,81 @@ class EditorViewSet(viewsets.ModelViewSet):
             )
 
         qs = self.get_queryset().filter(id__in=ids)
+        count = qs.count()
+
+        try:
+            qs.delete()
+        except ProtectedError:
+            return Response(
+                {"detail": "No se pueden eliminar algunos usuarios porque tienen datos relacionados."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response({"deleted": count}, status=status.HTTP_200_OK)
+
+# API unificada de usuarios: permite listar, crear, editar y eliminar admins y editores.
+# Solo los administradores pueden acceder a esta API.
+class UsuarioViewSet(viewsets.ModelViewSet):
+    queryset = Usuario.objects.all()
+    permission_classes = [IsAdministrador]
+
+    def get_queryset(self):
+        # El queryset se basa en Usuario para que el borrado también elimine el registro hijo.
+        qs = Usuario.objects.all().order_by('id')
+
+        rol = self.request.query_params.get('rol')
+        if rol == 'admin':
+            qs = qs.filter(pk__in=Administrador.objects.values('pk'))
+        elif rol == 'editor':
+            qs = qs.filter(pk__in=Editor.objects.values('pk'))
+
+        return qs
+
+    def get_serializer_class(self):
+        # El alta necesita el campo rol; el listado/edición usa el serializador unificado.
+        if self.action == 'create':
+            return UsuarioCreateSerializer
+        return UsuarioSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        usuario = serializer.save()
+        datos = UsuarioSerializer(usuario, context=self.get_serializer_context()).data
+
+        # Devolvemos la representación unificada con el rol incluido.
+        return Response(datos, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        summary="Eliminar usuarios en masa",
+        description="Recibe una lista de IDs en `ids` y elimina los usuarios correspondientes.",
+        tags=["Usuarios"],
+        request={
+            "application/json": {
+                "type": "object",
+                "properties": {
+                    "ids": {
+                        "type": "array",
+                        "items": {"type": "integer"},
+                    }
+                },
+                "required": ["ids"],
+            }
+        },
+        responses={200: {"description": "Cantidad de usuarios eliminados."}},
+    )
+    @action(detail=False, methods=["post"], url_path="bulk-delete")
+    def bulk_delete(self, request):
+        ids = request.data.get("ids", [])
+
+        if not ids:
+            return Response(
+                {"detail": "No se enviaron ids."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        qs = Usuario.objects.filter(id__in=ids)
         count = qs.count()
 
         try:

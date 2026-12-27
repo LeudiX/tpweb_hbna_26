@@ -29,10 +29,14 @@ import EventosPage from "./pages/eventos/EventoPage";
 import UsuariosPage from "./pages/usuarios/UsuarioPage";
 
 // Componente para proteger rutas
-const RutaProtegida = ({ children }) => {
+const RutaProtegida = ({ children, rolRequerido }) => {
   const { user, loading } = useAuth();
   if (loading) return <div>Cargando...</div>;
-  return user ? children : <Navigate to="/login" />;
+  if (!user) return <Navigate to="/login" />;
+  if (rolRequerido && user.rol !== rolRequerido) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
 };
 
 // Creamos un sub-componente para poder usar useLocation dentro del Router
@@ -69,8 +73,7 @@ function AppContent() {
           <Route path="estadisticas" element={<StatsPage />} />
           <Route path="noticias" element={<NoticiasPage />} />
           <Route path="eventos" element={<EventosPage />} />
-          <Route path="usuarios/editores" element={<UsuariosPage tipo="editores" />} />
-          <Route path="usuarios/admins" element={<UsuariosPage tipo="admins" />} />
+          <Route path="usuarios" element={<RutaProtegida rolRequerido="admin"><UsuariosPage /></RutaProtegida>} />
 
           {/* Para el PA */}
           <Route path="institucional/departamentos" element={<DeptAdminPage />} />

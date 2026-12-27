@@ -1,20 +1,18 @@
 import Modal from "../modals/Modal";
 import UsuarioForm from "../formularios/UsuarioForm";
 
-export default function UsuarioModal({ isOpen, onClose, onGuardar, itemEditando, tipo }) {
-  const esEditor = tipo === "editores";
-
-  const titulo = itemEditando
-    ? `Editar ${esEditor ? "Editor" : "Administrador"}`
-    : `Nuevo ${esEditor ? "Editor" : "Administrador"}`;
+export default function UsuarioModal({ isOpen, onClose, onGuardar, onValidacion, itemEditando, rolInicial, erroresBackend }) {
+  const titulo = itemEditando ? "Editar Usuario" : "Nuevo Usuario";
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={titulo}>
       <UsuarioForm
         key={itemEditando ? itemEditando.id : "nuevo"}
-        tipo={tipo}
+        rolInicial={rolInicial}
         onGuardar={onGuardar}
+        onValidacion={onValidacion}
         itemEditando={itemEditando}
+        erroresBackend={erroresBackend}
       />
 
       <button

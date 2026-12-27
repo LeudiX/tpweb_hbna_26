@@ -13,16 +13,13 @@ import Logo from "../../components/logo/Logo";
 
 // Servicios
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { 
-  faChartPie, faUsers, faNewspaper, faCalendarAlt, 
-  faGlobe, faSignOutAlt, faChevronDown, faChevronUp 
+import {
+  faChartPie, faUsers, faNewspaper, faCalendarAlt, faChevronDown, faChevronUp 
 } from '@fortawesome/free-solid-svg-icons';
 
-export default function Sidebar({vistaActual, setVistaActual}) {
+export default function Sidebar() {
   const { user, logout } = useAuth();
-  const [openUsers, setOpenUsers] = useState(false);
   const navigate = useNavigate();
-  const [openInstitucional, setOpenInstitucional] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
 
   return (
@@ -44,30 +41,10 @@ export default function Sidebar({vistaActual, setVistaActual}) {
 
         {/* Solo si el usuario tiene rol administrador */}
         {user?.rol === 'admin' && (
-          <div className="sidebar-dropdown-container">
-            <button 
-              className="sidebar-link" 
-              // Si ya está abierto 'users', lo cierra (null). Si no, lo abre ('users')
-              onClick={() => setActiveDropdown(activeDropdown === 'users' ? null : 'users')}
-            >
-              <FontAwesomeIcon icon={faUsers} className="sidebar-icon" />
-              Usuarios
-              {/* Cambia el icono dependiendo de si está activo */}
-              <FontAwesomeIcon icon={activeDropdown === 'users' ? faChevronUp : faChevronDown} className="sidebar-chevron" />
-            </button>
-
-            {/* Solo se muestra si el estado es 'users' */}
-            {activeDropdown === 'users' && (
-              <div className="sidebar-dropdown-menu">
-                <NavLink to="/dashboard/usuarios/editores" className={({ isActive }) => `sidebar-sublink ${isActive ? 'activo-sub' : ''}`}>
-                  Editores
-                </NavLink>
-                <NavLink to="/dashboard/usuarios/admins" className={({ isActive }) => `sidebar-sublink ${isActive ? 'activo-sub' : ''}`}>
-                  Administradores
-                </NavLink>
-              </div>
-            )}
-          </div>
+          <NavLink to="/dashboard/usuarios" className={({ isActive }) => `sidebar-link ${isActive ? 'activo' : ''}`}>
+            <FontAwesomeIcon icon={faUsers} className="sidebar-icon" />
+            Usuarios
+          </NavLink>
         )}
 
         {/* Noticias */}

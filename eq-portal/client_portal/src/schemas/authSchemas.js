@@ -8,9 +8,10 @@ export const schemaLogin = z.object({
 
 // Esquema para el Registro y sus validaciones
 export const schemaRegistro = z.object({
-  username: z.string().min(3, "El usuario debe tener al menos 3 letras"),
+  username: z.string().min(4, "El usuario debe tener al menos 4 caracteres"),
   email: z.string().email("Ingresa un correo electrónico válido"),
-  ci: z.string().length(11, "El CI debe tener exactamente 11 dígitos"),
+  ci: z.string().regex(/^\d{11}$/, "El CI debe tener exactamente 11 dígitos numéricos"),
+  rol: z.enum(["admin", "editor"]),
   password: z.string()
     .min(8, "La contraseña debe tener al menos 8 caracteres")
     .regex(/[A-Z]/, "Debe contener al menos una letra mayúscula")

@@ -2,9 +2,7 @@ import { useState } from "react";
 
 export default function UsuariosTable({
   usuarios,
-  vistaActual,
   onEliminar,
-  currentUsername,
   cargando,
   onEditar,
   selectedIds,
@@ -12,10 +10,10 @@ export default function UsuariosTable({
 }) {
   const [search, setSearch] = useState("");
 
-  const filteredUsers = usuarios.filter((u) => {
-    const text = `${u.username} ${u.email} ${u.id} ${u.ci}`.toLowerCase();
+  const filteredUsers = Array.isArray(usuarios) ? usuarios.filter((u) => {
+    const text = `${u.username} ${u.email} ${u.id} ${u.ci} ${u.rol}`.toLowerCase();
     return text.includes(search.toLowerCase());
-  });
+  }) : [];
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
@@ -42,7 +40,7 @@ export default function UsuariosTable({
       <div className="table-header">
         <div>
           <h2>
-            Lista de {vistaActual === "editores" ? "Editores" : "Administradores"}
+            Lista de Usuarios
           </h2>
           <p className="dashboard-subtitle" style={{ fontSize: "0.85rem" }}>
             {cargando
@@ -77,6 +75,7 @@ export default function UsuariosTable({
               <th>Usuario</th>
               <th>Correo</th>
               <th>CI</th>
+              <th>Rol</th>
               <th>Acciones</th>
             </tr>
           </thead>
@@ -84,13 +83,13 @@ export default function UsuariosTable({
           <tbody>
             {cargando ? (
               <tr>
-                <td colSpan="5" style={{ textAlign: "center" }}>
+                <td colSpan="6" style={{ textAlign: "center" }}>
                   Cargando datos...
                 </td>
               </tr>
             ) : filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan="5" style={{ textAlign: "center" }}>
+                <td colSpan="6" style={{ textAlign: "center" }}>
                   No hay registros.
                 </td>
               </tr>
@@ -109,6 +108,16 @@ export default function UsuariosTable({
                   <td>{u.email}</td>
                   <td>
                     <span className="badge badge-success">{u.ci}</span>
+                  </td>
+
+                  <td>
+                    <span
+                      className={`badge ${
+                        u.rol === "admin" ? "badge-success" : "badge-warning"
+                      }`}
+                    >
+                      {u.rol === "admin" ? "Administrador" : "Editor"}
+                    </span>
                   </td>
 
                   <td>

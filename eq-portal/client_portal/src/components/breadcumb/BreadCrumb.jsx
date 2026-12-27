@@ -6,7 +6,7 @@ import "./bread-crumb.css";
 export default function BreadCrumb() {
   const location = useLocation();
   
-  // Convierte "/dashboard/usuarios/editores" en ["dashboard", "usuarios", "editores"]
+  // Convierte "/dashboard/usuarios" en ["dashboard", "usuarios"]
   const pathnames = location.pathname.split('/').filter(x => x);
 
   // Diccionario para que las URLs se vean bonitas en español

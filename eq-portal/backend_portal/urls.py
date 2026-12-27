@@ -21,7 +21,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 # Configuración para las urls, incluyendo el urls.py de cada app
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/usuarios/', include('usuarios.urls')),
+    path('api/', include('usuarios.urls')),
     path('api/noticias/', include('noticias.urls')),
     path('api/estadisticas/', include('stats.urls')),
     path('api/institucional/', include('institucional.urls')),
