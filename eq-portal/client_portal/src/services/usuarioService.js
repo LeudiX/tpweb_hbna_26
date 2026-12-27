@@ -1,90 +1,68 @@
 import apiClient from './apiClient';
 
-// Funciones para manejar las resquest de los usuarios editores
-export const obtenerEditores = async (page = 1) => {
+// Obtener usuarios (todos o por rol) con paginación
+export const obtenerUsuarios = async (page = 1, rol = "all") => {
   try {
-    const respuesta = await apiClient.get(`/usuarios/editores/?page=${page}`);
+    const params = new URLSearchParams({
+      page: String(page),
+    });
+
+    // Solo enviamos el filtro de rol cuando no es "todos"
+    if (rol === "admin" || rol === "editor") {
+      params.set("rol", rol);
+    }
+
+    const respuesta = await apiClient.get(`/usuarios/?${params.toString()}`);
     const datos = respuesta.data;
     return {
-      editores: datos.results ? datos.results : datos,
+      usuarios: datos.results ? datos.results : datos,
       haySiguiente: datos.next !== null && datos.next !== undefined,
       hayAnterior: datos.previous !== null && datos.previous !== undefined,
     };
   } catch (error) {
-    console.error("Error al obtener editores:", error);
+    console.error("Error al obtener usuarios:", error);
     throw error;
   }
 };
 
-// Crear un nuevo editor
-export const crearEditor = async (datosEditor) => {
+// Crear un nuevo administrador o editor
+export const crearUsuario = async (datosUsuario) => {
   try {
-    // El backend espera: username, password, email, ci
-    const respuesta = await apiClient.post('/usuarios/editores/', datosEditor);
+    // El backend espera: username, password, email, ci y rol
+    const respuesta = await apiClient.post('/usuarios/', datosUsuario);
     return respuesta.data;
   } catch (error) {
-    console.error("Error al crear editor:", error);
+    console.error("Error al crear usuario:", error);
     throw error;
   }
 };
 
-// Eliminar un editor por su CI (que es su PK)
-export const eliminarEditor = async (id) => {
+// Eliminar un usuario por su id
+export const eliminarUsuario = async (id) => {
   try {
-    // Como definimos el CI como llave primaria, la URL queda: /editores/12345678/
-    await apiClient.delete(`/usuarios/editores/${id}/`);
+    await apiClient.delete(`/usuarios/${id}/`);
   } catch (error) {
-    console.error("Error al eliminar editor:", error);
+    console.error("Error al eliminar usuario:", error);
     throw error;
   }
 };
 
-export const actualizarEditor = async (id, datos) => {
+export const actualizarUsuario = async (id, datos) => {
   try {
-    const respuesta = await apiClient.patch(`/usuarios/editores/${id}/`, datos);
+    const respuesta = await apiClient.patch(`/usuarios/${id}/`, datos);
     return respuesta.data;
   } catch (error) {
-    console.error("Error al actualizar editor:", error.response?.data || error);
+    console.error("Error al actualizar usuario:", error.response?.data || error);
     throw error;
   }
 };
 
-export const eliminarEditoresMasivo = async (ids) => {
-  const res = await apiClient.post('/usuarios/editores/bulk-delete/', { ids });
-  return res.data;
-};
-
-// Funciones para manejar las resquest de los usuarios administradores
-export const obtenerAdministradores = async (page = 1) => {
-  const respuesta = await apiClient.get(`/usuarios/administradores/?page=${page}`);
-  const datos = respuesta.data;
-  return {
-    administradores: datos.results ? datos.results : datos,
-    haySiguiente: datos.next !== null && datos.next !== undefined,
-    hayAnterior: datos.previous !== null && datos.previous !== undefined,
-  };
-};
-
-export const crearAdministrador = async (datos) => {
-  const respuesta = await apiClient.post('/usuarios/administradores/', datos);
-  return respuesta.data;
-};
-
-export const eliminarAdministrador = async (id) => {
-  await apiClient.delete(`/usuarios/administradores/${id}/`);
-};
-
-export const actualizarAdministrador = async (id, datos) => {
+export const eliminarUsuariosMasivo = async (ids) => {
   try {
-    const respuesta = await apiClient.patch(`/usuarios/administradores/${id}/`, datos);
-    return respuesta.data;
+    const res = await apiClient.post('/usuarios/bulk-delete/', { ids });
+    return res.data;
   } catch (error) {
-    console.error("Error al actualizar administrador:", error.response?.data || error);
+    console.error("Error al eliminar usuarios:", error);
     throw error;
   }
-};
-
-export const eliminarAdministradoresMasivo = async (ids) => {
-  const res = await apiClient.post('/usuarios/administradores/bulk-delete/', { ids });
-  return res.data;
 };

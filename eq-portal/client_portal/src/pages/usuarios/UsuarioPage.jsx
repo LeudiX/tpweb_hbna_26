@@ -1,35 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import UsuariosTable from "../../components/tablas/tablaUsuarios/tablaUsuario";
 import UsuarioModal from "../../components/modals/UsuarioModal";
 
 import {
-  obtenerEditores,
-  crearEditor,
-  eliminarEditor,
-  actualizarEditor,
-  obtenerAdministradores,
-  crearAdministrador,
-  eliminarAdministrador,
-  actualizarAdministrador,
-  eliminarEditoresMasivo,
-  eliminarAdministradoresMasivo,
+  obtenerUsuarios,
+  crearUsuario,
+  eliminarUsuario,
+  actualizarUsuario,
+  eliminarUsuariosMasivo,
 } from "../../services/usuarioService";
 
-import { useAuth } from "../../context/AuthContext";
-
-export default function UsuariosPage({ tipo }) {
-  const { user } = useAuth();
-  const esEditor = tipo === "editores";
-
+export default function UsuariosPage() {
   const [mensajeExito, setMensajeExito] = useState("");
   const [mensajeError, setMensajeError] = useState("");
+  const [erroresBackend, setErroresBackend] = useState(null);
 
   const [selectedIds, setSelectedIds] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [itemEditando, setItemEditando] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [filtroRol, setFiltroRol] = useState("all");
 
   // Paginación
   const [page, setPage] = useState(1);
@@ -46,70 +38,123 @@ export default function UsuariosPage({ tipo }) {
     setTimeout(() => setMensajeError(""), 4000);
   };
 
-  const cargarDatos = async (pagina = page) => {
+  const cargarDatos = useCallback(async (pagina, filtro) => {
     try {
       setCargando(true);
-      const resultado = esEditor
-        ? await obtenerEditores(pagina)
-        : await obtenerAdministradores(pagina);
+      const resultado = await obtenerUsuarios(pagina, filtro);
 
-      setUsuarios(esEditor ? resultado.editores : resultado.administradores);
+      setUsuarios(resultado.usuarios);
       setHaySiguiente(resultado.haySiguiente);
       setHayAnterior(resultado.hayAnterior);
 
-      // Limpiar seleccionados que ya no existan
+      // Limpiar selecciones que ya no existan
       setSelectedIds((prev) =>
-        prev.filter((id) => (esEditor ? resultado.editores : resultado.administradores).some((u) => u.id === id))
+        prev.filter((id) => resultado.usuarios.some((u) => u.id === id))
       );
     } catch (error) {
-      console.error(error);
+      console.error("Error al cargar usuarios:", error);
+
+      if (error.response?.status === 403) {
+        setMensajeError("No tienes permisos para ver los usuarios.");
+        setTimeout(() => setMensajeError(""), 4000);
+      }
     } finally {
       setCargando(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarDatos(page, filtroRol);
+  }, [cargarDatos, page, filtroRol]);
+
+  const cambiarFiltro = (rol) => {
+    setFiltroRol(rol);
+    setPage(1);
     setSelectedIds([]);
-    cargarDatos(page);
-  }, [tipo, page]);
+  };
 
   const handleGuardar = async (formData) => {
-    const { confirmPassword, password, ...resto } = formData;
-
+    const { password, rol, ...resto } = formData;
     const datosLimpios = { ...resto };
+
+    // La confirmación no se envía al backend
+    delete datosLimpios.confirmPassword;
+
+    // Solo enviamos password si el usuario escribió una nueva
     if (password && password.trim() !== "") {
       datosLimpios.password = password;
+    }
+
+    // En edición no se envía el rol; en alta sí se envía.
+    if (itemEditando) {
+      delete datosLimpios.rol;
+    } else if (rol) {
+      datosLimpios.rol = rol;
     }
 
     try {
       const esEdicion = Boolean(itemEditando);
 
       if (esEdicion) {
-        if (esEditor) await actualizarEditor(itemEditando.id, datosLimpios);
-        else await actualizarAdministrador(itemEditando.id, datosLimpios);
+        await actualizarUsuario(itemEditando.id, datosLimpios);
       } else {
-        if (esEditor) await crearEditor(datosLimpios);
-        else await crearAdministrador(datosLimpios);
+        await crearUsuario(datosLimpios);
       }
 
       setItemEditando(null);
       setIsModalOpen(false);
-      await cargarDatos(page);
+
+      // Si se creó un usuario de otro rol, cambiamos el filtro para mostrarlo.
+      if (!esEdicion && rol && rol !== filtroRol) {
+        setFiltroRol(rol);
+        setPage(1);
+        mostrarMensaje("Guardado Satisfactoriamente");
+        return true;
+      }
+
+      await cargarDatos(page, filtroRol);
 
       mostrarMensaje(
         esEdicion
-          ? `${esEditor ? "Editor" : "Administrador"} actualizado correctamente.`
-          : `${esEditor ? "Editor" : "Administrador"} creado correctamente.`
+          ? "Cambios guardados correctamente."
+          : "Guardado Satisfactoriamente"
       );
-
+ 
+      setErroresBackend(null);
+ 
       return true;
     } catch (error) {
       console.error("Error al guardar usuario:", error.response?.data || error);
 
-      const data = error.response?.data;
+      const status = error.response?.status;
+
+      if (status === 400) {
+        // Extraemos los mensajes específicos por campo.
+        // El backend responde con un objeto como: { ci: ["..."], email: ["..."] }
+        const data = error.response?.data;
+        const errores = {};
+        if (data && typeof data === "object") {
+          for (const [campo, valores] of Object.entries(data)) {
+            if (Array.isArray(valores) && valores.length > 0) {
+              errores[campo] = valores.join(" ");
+            } else if (typeof valores === "string" && valores) {
+              errores[campo] = valores;
+            }
+          }
+        }
+        if (Object.keys(errores).length > 0) {
+          // Mostramos el error inline debajo de cada campo correspondiente
+          setErroresBackend(errores);
+          return false;
+        }
+        mostrarError("Datos Incorrectos");
+        return false;
+      }
+
       let textoError = "Error al guardar el usuario.";
-      if (data && typeof data === "object") {
-        textoError = Object.values(data).flat().join(" ");
+      if (status === 401 || status === 403) {
+        textoError = "No tienes permisos para realizar esta acción.";
       }
       mostrarError(textoError);
       return false;
@@ -120,17 +165,14 @@ export default function UsuariosPage({ tipo }) {
     if (!window.confirm("¿Seguro que quieres eliminar a este usuario?")) return;
 
     try {
-      if (esEditor) await eliminarEditor(id);
-      else await eliminarAdministrador(id);
+      await eliminarUsuario(id);
 
       setSelectedIds((prev) => prev.filter((x) => x !== id));
-      await cargarDatos(page);
+      await cargarDatos(page, filtroRol);
 
-      mostrarMensaje(
-        `${esEditor ? "Editor" : "Administrador"} eliminado correctamente.`
-      );
+      mostrarMensaje("Usuario eliminado correctamente.");
     } catch (error) {
-      console.error("Error al eliminar usuario:", error.response?.data || error);
+      console.error("Error al eliminar usuario:", error);
       mostrarError("No se pudo eliminar el usuario.");
     }
   };
@@ -138,31 +180,20 @@ export default function UsuariosPage({ tipo }) {
   const handleEliminarMasivo = async () => {
     if (selectedIds.length === 0) return;
 
-    const tipoTexto = esEditor ? "editores" : "administradores";
-    if (
-      !window.confirm(
-        `¿Seguro que quieres eliminar ${selectedIds.length} ${tipoTexto}?`
-      )
-    )
+    if (!window.confirm(`¿Seguro que quieres eliminar ${selectedIds.length} usuarios?`))
       return;
 
     const cantidad = selectedIds.length;
 
     try {
-      if (esEditor) await eliminarEditoresMasivo(selectedIds);
-      else await eliminarAdministradoresMasivo(selectedIds);
+      await eliminarUsuariosMasivo(selectedIds);
 
       setSelectedIds([]);
-      await cargarDatos(page);
+      await cargarDatos(page, filtroRol);
 
-      mostrarMensaje(
-        `${cantidad} ${esEditor ? "editores" : "administradores"} eliminados correctamente.`
-      );
+      mostrarMensaje(`${cantidad} usuarios eliminados correctamente.`);
     } catch (error) {
-      console.error(
-        "Error al eliminar masivamente:",
-        error.response?.data || error
-      );
+      console.error("Error al eliminar usuarios masivamente:", error);
       mostrarError("No se pudieron eliminar los usuarios seleccionados.");
     }
   };
@@ -186,11 +217,11 @@ export default function UsuariosPage({ tipo }) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: "2rem",
+          marginBottom: "1rem",
         }}
       >
         <h1 className="dashboard-title" style={{ margin: 0 }}>
-          Gestión de {esEditor ? "Editores" : "Administradores"}
+          Gestión de Usuarios
         </h1>
 
         <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -203,24 +234,47 @@ export default function UsuariosPage({ tipo }) {
           <button
             onClick={() => {
               setItemEditando(null);
+              setErroresBackend(null);
               setIsModalOpen(true);
             }}
             className="btn-success"
           >
-            + Nuevo {esEditor ? "Editor" : "Administrador"}
+            + Nuevo Usuario
           </button>
         </div>
       </div>
 
+      {/* Filtros por rol */}
+      <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+        {[
+          { valor: "all", etiqueta: "Todos" },
+          { valor: "admin", etiqueta: "Administradores" },
+          { valor: "editor", etiqueta: "Editores" },
+        ].map((filtro) => (
+          <button
+            key={filtro.valor}
+            type="button"
+            className="btn-outline"
+            onClick={() => cambiarFiltro(filtro.valor)}
+            style={
+              filtroRol === filtro.valor
+                ? { backgroundColor: "var(--color-primary)", color: "#fff" }
+                : undefined
+            }
+          >
+            {filtro.etiqueta}
+          </button>
+        ))}
+      </div>
+
       <UsuariosTable
         usuarios={usuarios}
-        vistaActual={tipo}
         onEliminar={handleEliminar}
         onEditar={(u) => {
           setItemEditando(u);
+          setErroresBackend(null);
           setIsModalOpen(true);
         }}
-        currentUsername={user?.username}
         cargando={cargando}
         selectedIds={selectedIds}
         setSelectedIds={setSelectedIds}
@@ -249,8 +303,10 @@ export default function UsuariosPage({ tipo }) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onGuardar={handleGuardar}
+        onValidacion={mostrarError}
         itemEditando={itemEditando}
-        tipo={tipo}
+        rolInicial={filtroRol === "admin" || filtroRol === "editor" ? filtroRol : "editor"}
+        erroresBackend={erroresBackend}
       />
     </div>
   );

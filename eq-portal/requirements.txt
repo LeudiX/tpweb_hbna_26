@@ -7,4 +7,5 @@ python-dotenv
 gunicorn
 whitenoise
 dj-database-url
+drf-spectacular
 Pillow
