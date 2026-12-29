@@ -1,0 +1,14 @@
+[run]
+# Medimos la cobertura de la app usuarios (objetivo actual de las pruebas)
+source = usuarios
+# No medimos migraciones, tests ni comandos de gestión
+omit =
+    */migrations/*
+    */tests.py
+    */test_*.py
+    */management/*
+    */__init__.py
+
+[report]
+# Muestra las líneas que no fueron ejecutadas por las pruebas
+show_missing = True

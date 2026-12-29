@@ -15,7 +15,6 @@ export default function UsuarioForm({ rolInicial, onGuardar, onValidacion, itemE
     handleSubmit,
     formState: { errors },
     reset,
-    getValues,
     setError,
     clearErrors,
   } = useForm({
@@ -53,22 +52,14 @@ export default function UsuarioForm({ rolInicial, onGuardar, onValidacion, itemE
   }, [erroresBackend, setError, clearErrors]);
 
   const onValid = async (data) => {
-    const { password, rol, ...resto } = data;
-    const datosLimpios = { ...resto };
+    const { ...datosLimpios } = data;
 
     // La confirmación no se envía al backend
     delete datosLimpios.confirmPassword;
 
-    // Solo enviamos password si el usuario escribió una nueva
-    if (password && password.trim() !== "") {
-      datosLimpios.password = password;
-    }
-
-    // En edición no se envía el rol; en alta sí se envía.
-    if (esEdicion) {
-      delete datosLimpios.rol;
-    } else if (rol) {
-      datosLimpios.rol = rol;
+    // En edición la contraseña es opcional: solo se envía si se escribió una nueva
+    if (esEdicion && (!datosLimpios.password || datosLimpios.password.trim() === "")) {
+      delete datosLimpios.password;
     }
 
     const exito = await onGuardar(datosLimpios);
@@ -78,100 +69,84 @@ export default function UsuarioForm({ rolInicial, onGuardar, onValidacion, itemE
   };
 
   const onInvalid = () => {
-    // Si el formulario no pasa la validación, mostramos un mensaje general.
-    // Primero verificamos si faltan campos obligatorios; si no, son datos inválidos.
-    const valores = getValues();
-    const camposObligatorios = esEdicion
-      ? [
-          { campo: "username", etiqueta: "Nombre de usuario" },
-          { campo: "email", etiqueta: "Correo electrónico" },
-          { campo: "ci", etiqueta: "Carnet de Identidad (CI)" },
-        ]
-      : [
-          { campo: "username", etiqueta: "Nombre de usuario" },
-          { campo: "email", etiqueta: "Correo electrónico" },
-          { campo: "ci", etiqueta: "Carnet de Identidad (CI)" },
-          { campo: "password", etiqueta: "Contraseña" },
-          { campo: "confirmPassword", etiqueta: "Confirmar contraseña" },
-          { campo: "rol", etiqueta: "Rol" },
-        ];
-
-    const faltantes = camposObligatorios
-      .filter(({ campo }) => String(valores[campo] ?? "").trim() === "")
-      .map(({ etiqueta }) => etiqueta);
-
+    // Según la historia de usuario, cualquier dato inválido o vacío
+    // muestra el mensaje "Datos Incorrectos" y no permite guardar.
     if (onValidacion) {
-      onValidacion(
-        faltantes.length > 0
-          ? `Faltan campos: ${faltantes.join(", ")}.`
-          : "Datos Incorrectos."
-      );
+      onValidacion("Datos Incorrectos");
     }
   };
-
-  const rolLabel = itemEditando?.rol === "admin" ? "Administrador" : "Editor";
 
   return (
     <section className="dashboard-card">
       <h2>{esEdicion ? "Editar" : "Registrar Nuevo"} Usuario</h2>
 
-      <form onSubmit={handleSubmit(onValid, onInvalid)}>
+      <form onSubmit={handleSubmit(onValid, onInvalid)} noValidate>
         <div className="form-group">
-          <label>Nombre de Usuario</label>
-          <input type="text" {...register("username")} className="form-control" />
+          <label htmlFor="username">Nombre de Usuario</label>
+          <input
+            id="username"
+            type="text"
+            {...register("username")}
+            className="form-control"
+          />
           {errors.username && (
             <span className="error-text">{errors.username.message}</span>
           )}
         </div>
 
         <div className="form-group">
-          <label>Correo Electrónico</label>
-          <input type="email" {...register("email")} className="form-control" />
+          <label htmlFor="email">Correo Electrónico</label>
+          <input
+            id="email"
+            type="email"
+            {...register("email")}
+            className="form-control"
+          />
           {errors.email && (
             <span className="error-text">{errors.email.message}</span>
           )}
         </div>
 
         <div className="form-group">
-          <label>Carnet de Identidad (CI)</label>
-          <input type="text" {...register("ci")} className="form-control" />
+          <label htmlFor="ci">Carnet de Identidad (CI)</label>
+          <input
+            id="ci"
+            type="text"
+            {...register("ci")}
+            className="form-control"
+          />
           {errors.ci && (
             <span className="error-text">{errors.ci.message}</span>
           )}
         </div>
 
         <div className="form-group">
-          <label>Rol</label>
-          {esEdicion ? (
-            <input
-              type="text"
-              className="form-control"
-              value={rolLabel}
-              readOnly
-            />
-          ) : (
-            <>
-              <select {...register("rol")} className="form-control">
-                <option value="admin">Administrador</option>
-                <option value="editor">Editor</option>
-              </select>
-              {errors.rol && (
-                <span className="error-text">{errors.rol.message}</span>
-              )}
-            </>
+          <label htmlFor="rol">Rol</label>
+          <select id="rol" {...register("rol")} className="form-control">
+            <option value="admin">Administrador</option>
+            <option value="editor">Editor</option>
+          </select>
+          {errors.rol && (
+            <span className="error-text">{errors.rol.message}</span>
           )}
         </div>
 
         <div className="form-group">
-          <label>
-            Contraseña {itemEditando && <small>(dejar vacío para no cambiar)</small>}
+          <label htmlFor="password">
+            Contraseña {esEdicion && <small>(dejar vacío para no cambiar)</small>}
           </label>
-          <PasswordInput register={register} name="password" error={errors.password} />
+          <PasswordInput
+            id="password"
+            register={register}
+            name="password"
+            error={errors.password}
+          />
         </div>
 
         <div className="form-group">
-          <label>Confirmar Contraseña</label>
+          <label htmlFor="confirmPassword">Confirmar Contraseña</label>
           <PasswordInput
+            id="confirmPassword"
             register={register}
             name="confirmPassword"
             error={errors.confirmPassword}

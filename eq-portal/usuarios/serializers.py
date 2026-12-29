@@ -3,6 +3,8 @@ from rest_framework import serializers
 # Modulo de expresiones regulares en Django
 import re
 
+from django.db import connection, transaction
+
 from .models import Administrador, Editor, Usuario
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -114,18 +116,21 @@ class UsuarioValidationMixin:
             return value
         return validar_password(value)
     
-    # Validaciones para que la contraseña se obligatoria solo para cuando se el método de creación
+    # Validación a nivel de objeto: la contraseña solo es obligatoria al crear.
+    # La unicidad global de username, email y CI ya se valida en los métodos
+    # validate_username, validate_email y validate_ci de este mismo mixin.
     def validate(self, attrs):
-        # Al crear, la contraseña es obligatoria
         if self.instance is None and not attrs.get('password'):
-            raise serializers.ValidationError(
-                {'password': 'La contraseña es obligatoria al crear el usuario.'}
-            )
+            raise serializers.ValidationError({
+                'password': 'La contraseña es obligatoria al crear el usuario.'
+            })
         return attrs
 
     # Validaciones para la actualización
+    @transaction.atomic
     def update(self, instance, validated_data):
         password = validated_data.pop('password', None)
+        rol = validated_data.pop('rol', None)
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
@@ -134,6 +139,41 @@ class UsuarioValidationMixin:
             instance.set_password(password)
 
         instance.save()
+
+        # Si se indicó un rol, se cambia la tabla hija correspondiente
+        # (Administrador o Editor) manteniendo el mismo usuario base.
+        if rol:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM usuarios_administrador WHERE usuario_ptr_id = %s)",
+                    [instance.pk],
+                )
+                es_admin = cursor.fetchone()[0]
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM usuarios_editor WHERE usuario_ptr_id = %s)",
+                    [instance.pk],
+                )
+                es_editor = cursor.fetchone()[0]
+
+                if (rol == 'admin' and not es_admin) or (rol == 'editor' and not es_editor):
+                    cursor.execute(
+                        "DELETE FROM usuarios_administrador WHERE usuario_ptr_id = %s",
+                        [instance.pk],
+                    )
+                    cursor.execute(
+                        "DELETE FROM usuarios_editor WHERE usuario_ptr_id = %s",
+                        [instance.pk],
+                    )
+                    tabla = 'usuarios_administrador' if rol == 'admin' else 'usuarios_editor'
+                    cursor.execute(
+                        f"INSERT INTO {tabla} (usuario_ptr_id) VALUES (%s)",
+                        [instance.pk],
+                    )
+
+            instance.is_staff = True
+            instance.is_superuser = (rol == 'admin')
+            instance.save(update_fields=['is_staff', 'is_superuser'])
+
         return instance
 
 class AdministradorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
@@ -143,6 +183,9 @@ class AdministradorSerializer(UsuarioValidationMixin, serializers.ModelSerialize
         model = Administrador
         fields = ['id', 'username', 'email', 'ci', 'password']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
     # Para guardar cualquier registro con .save(), el la data pasa primero por este método, para luego ir salvar en el modelo
     # Función para crear un nuevo administrador, encriptando la contraseña y guardando la info en la BD
@@ -170,6 +213,9 @@ class EditorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
         model = Editor
         fields = ['id', 'username', 'email', 'ci', 'password']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
     def create(self, validated_data):
         password = validated_data.pop('password')
@@ -195,6 +241,9 @@ class UsuarioCreateSerializer(UsuarioValidationMixin, serializers.ModelSerialize
         model = Usuario
         fields = ['username', 'email', 'ci', 'password', 'rol']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
     def create(self, validated_data):
         # Separamos el rol y la contraseña para crear el modelo correspondiente.
@@ -212,26 +261,32 @@ class UsuarioCreateSerializer(UsuarioValidationMixin, serializers.ModelSerialize
         usuario.save()
         return usuario
 
-# Serializador para listar y editar usuarios. El rol se devuelve como salida.
+# Serializador para listar y editar usuarios. El rol se devuelve como salida
+# y también se acepta como entrada para permitir cambiar el rol en la edición.
 class UsuarioSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
-    rol = serializers.SerializerMethodField()
+    rol = serializers.ChoiceField(
+        choices=[('admin', 'Administrador'), ('editor', 'Editor')],
+        required=False,
+    )
 
     class Meta:
         model = Usuario
         fields = ['id', 'username', 'email', 'ci', 'password', 'rol']
         read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
-    def get_rol(self, obj):
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
         # El queryset unificado puede traer Usuario, Administrador o Editor.
-        if isinstance(obj, Administrador):
-            return 'admin'
-        if isinstance(obj, Editor):
-            return 'editor'
-        if hasattr(obj, 'administrador'):
-            return 'admin'
-        if hasattr(obj, 'editor'):
-            return 'editor'
-        return None
+        if isinstance(instance, Administrador) or hasattr(instance, 'administrador'):
+            data['rol'] = 'admin'
+        elif isinstance(instance, Editor) or hasattr(instance, 'editor'):
+            data['rol'] = 'editor'
+        else:
+            data['rol'] = None
+        return data
 
 # Clase para personalizar el token JWT y agregar información adicional como el rol del usuario (administrador o editor) al token.
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

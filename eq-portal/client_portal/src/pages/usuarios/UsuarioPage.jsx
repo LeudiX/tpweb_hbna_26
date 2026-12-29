@@ -81,17 +81,17 @@ export default function UsuariosPage() {
     // La confirmación no se envía al backend
     delete datosLimpios.confirmPassword;
 
-    // Solo enviamos password si el usuario escribió una nueva
+    // Solo se envía la contraseña si se escribió una nueva
     if (password && password.trim() !== "") {
       datosLimpios.password = password;
     }
 
-    // En edición no se envía el rol; en alta sí se envía.
-    if (itemEditando) {
-      delete datosLimpios.rol;
-    } else if (rol) {
+    // El rol se envía tanto al crear como al editar
+    if (rol) {
       datosLimpios.rol = rol;
     }
+
+    setErroresBackend(null);
 
     try {
       const esEdicion = Boolean(itemEditando);
@@ -102,6 +102,7 @@ export default function UsuariosPage() {
         await crearUsuario(datosLimpios);
       }
 
+      setErroresBackend(null);
       setItemEditando(null);
       setIsModalOpen(false);
 
@@ -117,12 +118,10 @@ export default function UsuariosPage() {
 
       mostrarMensaje(
         esEdicion
-          ? "Cambios guardados correctamente."
+          ? "Modificado Satisfactoriamente"
           : "Guardado Satisfactoriamente"
       );
- 
-      setErroresBackend(null);
- 
+
       return true;
     } catch (error) {
       console.error("Error al guardar usuario:", error.response?.data || error);
@@ -130,7 +129,7 @@ export default function UsuariosPage() {
       const status = error.response?.status;
 
       if (status === 400) {
-        // Extraemos los mensajes específicos por campo.
+        // Extraemos los mensajes específicos por campo para mostrarlos inline.
         // El backend responde con un objeto como: { ci: ["..."], email: ["..."] }
         const data = error.response?.data;
         const errores = {};
@@ -146,8 +145,8 @@ export default function UsuariosPage() {
         if (Object.keys(errores).length > 0) {
           // Mostramos el error inline debajo de cada campo correspondiente
           setErroresBackend(errores);
-          return false;
         }
+        // Siempre mostramos el toast general de validación
         mostrarError("Datos Incorrectos");
         return false;
       }

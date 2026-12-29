@@ -8,4 +8,7 @@ gunicorn
 whitenoise
 dj-database-url
 drf-spectacular
-Pillow
+Pillowpytest
+pytest-django
+pytest-cov
+coverage
