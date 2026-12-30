@@ -8,7 +8,9 @@ export default function FEUPage() {
   const [miembros, setMiembros] = useState([]);
 
   useEffect(() => {
-    obtenerFeu().then(res => setMiembros(res)).catch(console.error);
+    obtenerFeu()
+      .then(res => setMiembros(res.feu || res))
+      .catch(console.error);
   }, []);
 
   return (

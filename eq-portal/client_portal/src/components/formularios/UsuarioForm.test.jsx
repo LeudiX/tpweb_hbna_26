@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+
 import UsuarioForm from './UsuarioForm'
 
 /**
@@ -12,9 +12,13 @@ import UsuarioForm from './UsuarioForm'
  *   componente (onValid, onInvalid, useEffect de errores, PasswordInput)
  *   se está ejecutando.
  */
+
 describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
+  /* Casos de prueba */
   it('CP-FE-01: registra correctamente con datos válidos (clase válida)', async () => {
     const onSubmit = vi.fn()
+
+    /* Renderizar el Componente UsuarioForm en el DOM virtual*/
     render(
       <UsuarioForm
         rolInicial="editor"
@@ -23,18 +27,24 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
         itemEditando={null}
       />
     )
+
     const user = userEvent.setup()
 
+    /* Simulación de un usuario escribiendo los datos en el input del formulario, 
+    comprobando que en la pantalla esté el label con el texto (usando expresiones regulares sin importar May o Min) 
+    y si lo encuentra rellena el campo */
     await user.type(screen.getByLabelText(/Nombre de Usuario/i), 'editor_prueba')
     await user.type(screen.getByLabelText(/Correo Electrónico/i), 'editor@fti.cu')
     await user.type(screen.getByLabelText(/Carnet de Identidad/i), '01010100001')
     await user.selectOptions(screen.getByLabelText(/Rol/i), 'Editor')
     await user.type(screen.getByLabelText(/^Contraseña/i), 'Editor123!')
     await user.type(screen.getByLabelText(/Confirmar Contraseña/i), 'Editor123!')
-
+    
+    /* Simulación del click en el submit */
     await user.click(screen.getByRole('button', { name: /Registrar Usuario/i }))
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         username: 'editor_prueba',
@@ -44,6 +54,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
         password: 'Editor123!',
       })
     )
+
     // La confirmación nunca se envía al backend.
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('confirmPassword')
   })
@@ -51,6 +62,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
   it('CP-FE-02: rechaza CI con menos de 11 dígitos (clase inválida)', async () => {
     const onSubmit = vi.fn()
     const onValidacion = vi.fn()
+    
     render(
       <UsuarioForm
         rolInicial="editor"
@@ -59,6 +71,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
         itemEditando={null}
       />
     )
+
     const user = userEvent.setup()
 
     await user.type(screen.getByLabelText(/Nombre de Usuario/i), 'editor_prueba')
@@ -77,6 +90,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
   it('CP-FE-03: rechaza contraseñas que no coinciden (clase inválida)', async () => {
     const onSubmit = vi.fn()
     const onValidacion = vi.fn()
+    
     render(
       <UsuarioForm
         rolInicial="editor"
@@ -85,6 +99,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
         itemEditando={null}
       />
     )
+
     const user = userEvent.setup()
 
     await user.type(screen.getByLabelText(/Nombre de Usuario/i), 'editor_prueba')
@@ -109,6 +124,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
       ci: '01010100001',
       rol: 'editor',
     }
+
     render(
       <UsuarioForm
         rolInicial="editor"
@@ -117,6 +133,7 @@ describe('UsuarioForm - Caja negra: Partición de equivalencias', () => {
         itemEditando={itemEditando}
       />
     )
+
     const user = userEvent.setup()
 
     const usernameInput = screen.getByLabelText(/Nombre de Usuario/i)
@@ -145,6 +162,7 @@ describe('UsuarioForm - Caja blanca: camino básico de ramas del componente', ()
       ci: '02020200002',
       rol: 'admin',
     }
+
     render(
       <UsuarioForm
         rolInicial="admin"

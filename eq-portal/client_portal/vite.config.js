@@ -14,14 +14,13 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov', 'html'],
       reportsDirectory: './coverage',
-      // Medimos los archivos del módulo de usuarios del frontend
-      include: [
-        'src/components/formularios/UsuarioForm.jsx',
-        'src/pages/auth/PasswordInput.jsx',
-        'src/schemas/authSchemas.js',
-        'src/services/usuarioService.js',
+      // Medimos todo el código fuente del cliente (excepto entrypoint y pruebas)
+      include: ['src/**/*.{js,jsx}'],
+      exclude: [
+        'src/**/*.test.{js,jsx}',
+        'src/setupTests.js',
+        'src/main.jsx',
       ],
-      exclude: ['src/**/*.test.{js,jsx}', 'src/setupTests.js'],
     },
   },
 })

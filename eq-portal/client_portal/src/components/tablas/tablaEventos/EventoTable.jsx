@@ -12,7 +12,7 @@ export default function EventoTable({
 
   const listaEventos = Array.isArray(eventos) ? eventos : [];
 
-  const filtered = eventos.filter((e) => {
+  const filtered = listaEventos.filter((e) => {
     const text = `${e.titulo || ""} ${e.lugar || ""} ${e.fecha_evento || ""} ${e.id}`.toLowerCase();
     return text.includes(search.toLowerCase());
   });

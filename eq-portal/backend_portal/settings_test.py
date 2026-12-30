@@ -8,6 +8,7 @@ los valores que no deben usarse durante las pruebas:
 - Hasher rápido de contraseñas: acelera las pruebas sin cambiar la lógica.
 """
 
+# Importar todos los ajustes del settings principal
 from .settings import *  # noqa: F401,F403
 
 # Base de datos aislada en memoria para cada ejecución de pytest.

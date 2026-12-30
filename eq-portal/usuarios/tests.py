@@ -8,7 +8,6 @@ Pruebas unitarias del módulo `usuarios` con la técnica de caja blanca
 2. Se deriva un conjunto base de caminos independientes.
 3. Se diseña al menos un caso de prueba por cada camino independiente,
    cubriendo tanto los flujos válidos como los errores de validación.
-4. Cada prueba está comentada indicando qué camino o rama del código cubre.
 
 Las pruebas usan SQLite en memoria (ver backend_portal/settings_test.py),
 por lo que nunca leen ni modifican la base PostgreSQL real del proyecto.
@@ -28,6 +27,7 @@ from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from usuarios.models import Administrador, Editor, Usuario
 from usuarios.permissions import IsAdministrador, IsAdminOEditor, IsEditor
+
 from usuarios.serializers import (
     AdministradorSerializer,
     CustomTokenObtainPairSerializer,
@@ -36,10 +36,10 @@ from usuarios.serializers import (
     UsuarioSerializer,
     validar_password,
 )
+
 from usuarios.views import AdministradorViewSet, EditorViewSet
 
 UsuarioModel = get_user_model()
-
 
 # ---------------------------------------------------------------------------
 # Utilidades para construir datos de prueba sin repetir código
@@ -140,6 +140,7 @@ class TestUsuarioValidationWhiteBox:
                 "password": "",
             }
         )
+
         assert not serializer.is_valid()
         assert "password" in serializer.errors
 
@@ -153,6 +154,7 @@ class TestUsuarioValidationWhiteBox:
                 "password": "Editor123!",
             }
         )
+
         assert serializer.is_valid(), serializer.errors
         user = serializer.save()
         assert user.check_password("Editor123!")
@@ -177,6 +179,7 @@ class TestUsuarioValidationWhiteBox:
             },
             partial=True,
         )
+
         assert serializer.is_valid(), serializer.errors
         updated = serializer.save()
         assert updated.username == "edit1_mod"
@@ -332,6 +335,7 @@ class TestSerializadoresUsuario:
                 "password": "Admin123!",
             }
         )
+
         assert serializer.is_valid(), serializer.errors
         admin = serializer.save()
         assert admin.is_staff is True
@@ -350,6 +354,7 @@ class TestSerializadoresUsuario:
                 "rol": "editor",
             }
         )
+
         assert serializer.is_valid(), serializer.errors
         editor = serializer.save()
         assert isinstance(editor, Editor)
@@ -367,6 +372,7 @@ class TestSerializadoresUsuario:
                 "rol": "superadmin",
             }
         )
+
         assert not serializer.is_valid()
         assert "rol" in serializer.errors
 
@@ -378,6 +384,7 @@ class TestSerializadoresUsuario:
             email="rep_editor@fti.cu",
             ci="14141400014",
         )
+
         assert UsuarioSerializer(admin).data["rol"] == "admin"
         assert UsuarioSerializer(editor).data["rol"] == "editor"
 
@@ -388,6 +395,7 @@ class TestSerializadoresUsuario:
             email="sin_rol@fti.cu",
             ci="15151500015",
         )
+
         assert UsuarioSerializer(usuario).data["rol"] is None
 
     def test_update_sin_password_conserva_hash(self):
@@ -403,6 +411,7 @@ class TestSerializadoresUsuario:
             },
             partial=True,
         )
+
         assert serializer.is_valid(), serializer.errors
         actualizado = serializer.save()
         assert actualizado.username == "editor_mod"
@@ -420,6 +429,7 @@ class TestSerializadoresUsuario:
                 "rol": "editor",
             },
         )
+
         assert serializer.is_valid(), serializer.errors
         serializer.save()
         assert Editor.objects.get(pk=editor.pk).check_password("Nueva123!")
@@ -437,6 +447,7 @@ class TestSerializadoresUsuario:
             },
             partial=True,
         )
+
         assert serializer.is_valid(), serializer.errors
         serializer.save()
         assert Administrador.objects.filter(pk=editor.pk).exists()
@@ -458,6 +469,7 @@ class TestSerializadoresUsuario:
             },
             partial=True,
         )
+
         assert serializer.is_valid(), serializer.errors
         serializer.save()
         assert Editor.objects.filter(pk=admin.pk).exists()
@@ -478,6 +490,7 @@ class TestSerializadoresUsuario:
             },
             partial=True,
         )
+
         assert serializer.is_valid(), serializer.errors
         serializer.save()
         assert Administrador.objects.filter(pk=admin.pk).exists()
@@ -493,6 +506,7 @@ class TestSerializadoresUsuario:
             email="token_base@fti.cu",
             ci="16161600016",
         )
+
         token_admin = CustomTokenObtainPairSerializer.get_token(admin)
         token_editor = CustomTokenObtainPairSerializer.get_token(editor)
         token_base = CustomTokenObtainPairSerializer.get_token(base)
@@ -726,4 +740,5 @@ class TestModeloUsuario:
             ci="24242400024",
             email="ana@fti.cu",
         )
+
         assert str(usuario) == "24242400024 - Ana Pérez"

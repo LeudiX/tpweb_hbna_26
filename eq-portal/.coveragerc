@@ -1,13 +1,20 @@
 [run]
-# Medimos la cobertura de la app usuarios (objetivo actual de las pruebas)
-source = usuarios
-# No medimos migraciones, tests ni comandos de gestión
+# Medimos la cobertura de todas las apps del backend con pruebas unitarias
+source =
+    usuarios
+    noticias
+    institucional
+    stats
+    docs
+
+# No medimos migraciones, tests, comandos de gestión ni scripts auxiliares
 omit =
     */migrations/*
     */tests.py
     */test_*.py
     */management/*
     */__init__.py
+    */diseno/*
 
 [report]
 # Muestra las líneas que no fueron ejecutadas por las pruebas
