@@ -3,6 +3,8 @@ from rest_framework import serializers
 # Modulo de expresiones regulares en Django
 import re
 
+from django.db import connection, transaction
+
 from .models import Administrador, Editor, Usuario
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -12,74 +14,90 @@ def validar_password(value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos una letra mayúscula."
         )
+    
     if not re.search(r'[0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un número."
         )
+    
     if not re.search(r'[^A-Za-z0-9]', value):
         raise serializers.ValidationError(
             "La contraseña debe contener al menos un carácter especial."
         )
+    
     if len(value) < 8:
         raise serializers.ValidationError(
             "La contraseña debe tener al menos 8 caracteres."
         )
+    
     return value
 
 # Mixin con las validaciones 
 class UsuarioValidationMixin:
+    
     # Declaramos los campos explícitamente para controlar su obligatoriedad
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     ci = serializers.CharField(max_length=11)
+
     password = serializers.CharField(
         write_only=True,
+        allow_blank=True, # Permite que la contraseña esté en blanco para la edición, pero no para la creación
         required=False,  # En edición puede no enviarse; en creación lo exigimos en validate()
         style={'input_type': 'password'}
     )
 
     # Validaciones para el campo username
     def validate_username(self, value):
+        
         value = value.strip()
+
         if len(value) < 4 or len(value) > 150:
             raise serializers.ValidationError(
                 "El usuario debe tener entre 4 y 150 caracteres."
             )
+        
         if not re.match(r'^[\w.@+-]+$', value):
             raise serializers.ValidationError(
                 "El usuario solo puede contener letras, números y @/./+/-/_."
             )
+        
         # Unicidad global en la tabla Usuario (afecta a Admin y Editor)
+        # Para saber si el nombre de usuario existe
         qs = Usuario.objects.filter(username__iexact=value)
+
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese nombre de usuario."
             )
+        
         return value
     
     # Validaciones para el campo CI
     def validate_ci(self, value):
         value = value.strip()
+
         if not re.fullmatch(r'\d{11}', value):
             raise serializers.ValidationError(
                 "El CI debe tener exactamente 11 dígitos numéricos."
             )
-        # El CI es llave primaria: no debe cambiarse en una edición
-        if self.instance and value != self.instance.ci:
-            raise serializers.ValidationError(
-                "El CI es la llave primaria y no se puede modificar."
-            )
+        
+        # Si hay algún usuario que tiene el ci lo guardamos
         qs = Usuario.objects.filter(ci=value)
+        
+        
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
+
         if qs.exists():
             raise serializers.ValidationError(
                 "Ya existe un usuario con ese CI."
             )
+        
         return value
-
+    
     # Validaciones para el campo email
     def validate_email(self, value):
         value = value.strip().lower()
@@ -94,33 +112,68 @@ class UsuarioValidationMixin:
 
     # Validaciones para el campo password que usa la función creada
     def validate_password(self, value):
+        if not value:  # vacío o None => no se cambia la contraseña
+            return value
         return validar_password(value)
     
-    # Validaciones para que la contraseña se obligatoria solo para cuando se el método de creación
+    # Validación a nivel de objeto: la contraseña solo es obligatoria al crear.
+    # La unicidad global de username, email y CI ya se valida en los métodos
+    # validate_username, validate_email y validate_ci de este mismo mixin.
     def validate(self, attrs):
-        # Al crear, la contraseña es obligatoria
         if self.instance is None and not attrs.get('password'):
-            raise serializers.ValidationError(
-                {'password': 'La contraseña es obligatoria al crear el usuario.'}
-            )
+            raise serializers.ValidationError({
+                'password': 'La contraseña es obligatoria al crear el usuario.'
+            })
         return attrs
 
     # Validaciones para la actualización
+    @transaction.atomic
     def update(self, instance, validated_data):
         password = validated_data.pop('password', None)
+        rol = validated_data.pop('rol', None)
 
-        # Recorre los valores actualizados y los guarda en la instancia, sin modificar el ci
         for attr, value in validated_data.items():
-            # No permitimos modificar la PK desde el serializer
-            if attr != 'ci':
-                setattr(instance, attr, value)
-        
-        # Si la contraseña está siendo actualizada, lo guardamos también en la instancia
+            setattr(instance, attr, value)
+
         if password:
             instance.set_password(password)
-        
-        # Guardamos la instancia y la retornamos
+
         instance.save()
+
+        # Si se indicó un rol, se cambia la tabla hija correspondiente
+        # (Administrador o Editor) manteniendo el mismo usuario base.
+        if rol:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM usuarios_administrador WHERE usuario_ptr_id = %s)",
+                    [instance.pk],
+                )
+                es_admin = cursor.fetchone()[0]
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM usuarios_editor WHERE usuario_ptr_id = %s)",
+                    [instance.pk],
+                )
+                es_editor = cursor.fetchone()[0]
+
+                if (rol == 'admin' and not es_admin) or (rol == 'editor' and not es_editor):
+                    cursor.execute(
+                        "DELETE FROM usuarios_administrador WHERE usuario_ptr_id = %s",
+                        [instance.pk],
+                    )
+                    cursor.execute(
+                        "DELETE FROM usuarios_editor WHERE usuario_ptr_id = %s",
+                        [instance.pk],
+                    )
+                    tabla = 'usuarios_administrador' if rol == 'admin' else 'usuarios_editor'
+                    cursor.execute(
+                        f"INSERT INTO {tabla} (usuario_ptr_id) VALUES (%s)",
+                        [instance.pk],
+                    )
+
+            instance.is_staff = True
+            instance.is_superuser = (rol == 'admin')
+            instance.save(update_fields=['is_staff', 'is_superuser'])
+
         return instance
 
 class AdministradorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
@@ -128,7 +181,11 @@ class AdministradorSerializer(UsuarioValidationMixin, serializers.ModelSerialize
     # Definimos a que modelo hace referencia y los campos que debe mostrarse en el JSON
     class Meta:
         model = Administrador
-        fields = ['username', 'email', 'ci', 'password']
+        fields = ['id', 'username', 'email', 'ci', 'password']
+        read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
     # Para guardar cualquier registro con .save(), el la data pasa primero por este método, para luego ir salvar en el modelo
     # Función para crear un nuevo administrador, encriptando la contraseña y guardando la info en la BD
@@ -154,7 +211,11 @@ class EditorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Editor
-        fields = ['username', 'email', 'ci', 'password']
+        fields = ['id', 'username', 'email', 'ci', 'password']
+        read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
 
     def create(self, validated_data):
         password = validated_data.pop('password')
@@ -167,6 +228,65 @@ class EditorSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
         
         editor.save()
         return editor
+
+# Serializador para el alta unificada: recibe el rol y crea un Administrador o un Editor.
+class UsuarioCreateSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
+    rol = serializers.ChoiceField(
+        choices=[('admin', 'Administrador'), ('editor', 'Editor')],
+        required=True,
+        help_text="Rol del usuario: admin o editor.",
+    )
+
+    class Meta:
+        model = Usuario
+        fields = ['username', 'email', 'ci', 'password', 'rol']
+        read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
+
+    def create(self, validated_data):
+        # Separamos el rol y la contraseña para crear el modelo correspondiente.
+        rol = validated_data.pop('rol')
+        password = validated_data.pop('password')
+
+        modelo = Administrador if rol == 'admin' else Editor
+        usuario = modelo(**validated_data)
+
+        # Encriptamos la contraseña y aplicamos los permisos según el rol.
+        usuario.set_password(password)
+        usuario.is_staff = True
+        usuario.is_superuser = (rol == 'admin')
+
+        usuario.save()
+        return usuario
+
+# Serializador para listar y editar usuarios. El rol se devuelve como salida
+# y también se acepta como entrada para permitir cambiar el rol en la edición.
+class UsuarioSerializer(UsuarioValidationMixin, serializers.ModelSerializer):
+    rol = serializers.ChoiceField(
+        choices=[('admin', 'Administrador'), ('editor', 'Editor')],
+        required=False,
+    )
+
+    class Meta:
+        model = Usuario
+        fields = ['id', 'username', 'email', 'ci', 'password', 'rol']
+        read_only_fields = ['id']
+        extra_kwargs = {
+            'password': {'write_only': True, 'required': False, 'allow_blank': True},
+        }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # El queryset unificado puede traer Usuario, Administrador o Editor.
+        if isinstance(instance, Administrador) or hasattr(instance, 'administrador'):
+            data['rol'] = 'admin'
+        elif isinstance(instance, Editor) or hasattr(instance, 'editor'):
+            data['rol'] = 'editor'
+        else:
+            data['rol'] = None
+        return data
 
 # Clase para personalizar el token JWT y agregar información adicional como el rol del usuario (administrador o editor) al token.
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

@@ -1,103 +1,167 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { schemaRegistro } from "../../schemas/authSchemas"; 
-import { useState, useEffect } from "react";
 
-import PasswordInput from "../../pages/auth/PasswordInput"; 
+import { schemaRegistro, schemaEditarUsuario } from "../../schemas/authSchemas";
 
-export default function UsuarioForm({ vistaActual, onGuardar }) {
-  const esEditor = vistaActual === 'editores';
+import { useEffect } from "react";
 
-  const [itemEditando, setItemEditando] = useState(null);
+import PasswordInput from "../../pages/auth/PasswordInput";
 
-  // Configuramos React Hook Form
+export default function UsuarioForm({ rolInicial, onGuardar, onValidacion, itemEditando, erroresBackend }) {
+  const esEdicion = Boolean(itemEditando);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    setError,
+    clearErrors,
   } = useForm({
-    resolver: zodResolver(schemaRegistro),
+    resolver: zodResolver(esEdicion ? schemaEditarUsuario : schemaRegistro),
+    defaultValues: {
+      username: "",
+      email: "",
+      ci: "",
+      password: "",
+      confirmPassword: "",
+      rol: esEdicion ? (itemEditando?.rol || "") : (rolInicial || "editor"),
+    },
   });
 
   useEffect(() => {
-    if (itemEditando) {
-      // MODO EDICIÓN: Cargamos los datos del usuario, pero dejamos las contraseñas en blanco
-      reset({
-        username: itemEditando.username,
-        email: itemEditando.email,
-        ci: itemEditando.ci,
-        password: "",
-        confirmPassword: ""
-      });
-    } else {
-      // MODO CREACIÓN: Limpiamos el formulario
-      reset({ username: "", email: "", ci: "", password: "", confirmPassword: "" });
+    reset({
+      username: itemEditando?.username || "",
+      email: itemEditando?.email || "",
+      ci: itemEditando?.ci || "",
+      password: "",
+      confirmPassword: "",
+      rol: esEdicion ? (itemEditando?.rol || "") : (rolInicial || "editor"),
+    });
+  }, [itemEditando, rolInicial, reset, esEdicion]);
+
+  // Aplica los errores específicos devueltos por el backend (400)
+  // para que se muestren debajo de cada campo correspondiente.
+  useEffect(() => {
+    // Limpiamos primero cualquier error manual anterior
+    clearErrors();
+    if (!erroresBackend || Object.keys(erroresBackend).length === 0) return;
+    for (const [campo, mensaje] of Object.entries(erroresBackend)) {
+      setError(campo, { type: "manual", message: mensaje });
     }
-  }, [itemEditando, reset]);
+  }, [erroresBackend, setError, clearErrors]);
 
-  // Esta función solo se ejecuta si Zod valida que todo está correcto
-  const onSubmit = async (data) => {
-    // Llamamos a la función del padre (Dashboard) y esperamos su respuesta
-    const exito = await onGuardar(data); 
+  const onValid = async (data) => {
+    const { ...datosLimpios } = data;
 
-    // Extraemos confirmPassword para no enviarlo al backend
-    const { confirmPassword, ...datosLimpios } = data;
-    
-    // Si el Dashboard devuelve 'true' (se guardó en la BD), limpiamos el formulario
+    // La confirmación no se envía al backend
+    delete datosLimpios.confirmPassword;
+
+    // En edición la contraseña es opcional: solo se envía si se escribió una nueva
+    if (esEdicion && (!datosLimpios.password || datosLimpios.password.trim() === "")) {
+      delete datosLimpios.password;
+    }
+
+    const exito = await onGuardar(datosLimpios);
     if (exito) {
       reset();
     }
   };
 
+  const onInvalid = () => {
+    // Según la historia de usuario, cualquier dato inválido o vacío
+    // muestra el mensaje "Datos Incorrectos" y no permite guardar.
+    if (onValidacion) {
+      onValidacion("Datos Incorrectos");
+    }
+  };
+
   return (
     <section className="dashboard-card">
-      <h2>Registrar Nuevo {esEditor ? 'Editor' : 'Administrador'}</h2>
-      
-      <form onSubmit={handleSubmit(onSubmit)}>
-        
+      <h2>{esEdicion ? "Editar" : "Registrar Nuevo"} Usuario</h2>
+
+      <form onSubmit={handleSubmit(onValid, onInvalid)} noValidate>
         <div className="form-group">
-          <label>Nombre de Usuario</label>
-          <input type="text" {...register("username")} className="form-control" />
-          {errors.username && <span className="error-text">{errors.username.message}</span>}
+          <label htmlFor="username">Nombre de Usuario</label>
+          <input
+            id="username"
+            type="text"
+            {...register("username")}
+            className="form-control"
+          />
+          {errors.username && (
+            <span className="error-text">{errors.username.message}</span>
+          )}
         </div>
 
         <div className="form-group">
-          <label>Correo Electrónico</label>
-          <input type="email" {...register("email")} className="form-control" />
-          {errors.email && <span className="error-text">{errors.email.message}</span>}
+          <label htmlFor="email">Correo Electrónico</label>
+          <input
+            id="email"
+            type="email"
+            {...register("email")}
+            className="form-control"
+          />
+          {errors.email && (
+            <span className="error-text">{errors.email.message}</span>
+          )}
         </div>
 
         <div className="form-group">
-          <label>Carnet de Identidad (CI)</label>
-          <input type="text" {...register("ci")} className="form-control" />
-          {errors.ci && <span className="error-text">{errors.ci.message}</span>}
+          <label htmlFor="ci">Carnet de Identidad (CI)</label>
+          <input
+            id="ci"
+            type="text"
+            {...register("ci")}
+            className="form-control"
+          />
+          {errors.ci && (
+            <span className="error-text">{errors.ci.message}</span>
+          )}
         </div>
 
         <div className="form-group">
-          <label>Contraseña</label>
-          <PasswordInput 
-            register={register} 
-            name="password" 
-            error={errors.password} 
+          <label htmlFor="rol">Rol</label>
+          <select id="rol" {...register("rol")} className="form-control">
+            <option value="admin">Administrador</option>
+            <option value="editor">Editor</option>
+          </select>
+          {errors.rol && (
+            <span className="error-text">{errors.rol.message}</span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="password">
+            Contraseña {esEdicion && <small>(dejar vacío para no cambiar)</small>}
+          </label>
+          <PasswordInput
+            id="password"
+            register={register}
+            name="password"
+            error={errors.password}
           />
         </div>
 
         <div className="form-group">
-          <label>Confirmar Contraseña</label>
-          <PasswordInput 
-            register={register} 
-            name="confirmPassword" 
-            error={errors.confirmPassword} 
+          <label htmlFor="confirmPassword">Confirmar Contraseña</label>
+          <PasswordInput
+            id="confirmPassword"
+            register={register}
+            name="confirmPassword"
+            error={errors.confirmPassword}
           />
         </div>
 
         <div className="form-buttons">
-          <button type="submit" className="btn-success">
-            Registrar {esEditor ? 'Editor' : 'Admin'}
+          <button
+            type="submit"
+            className="btn-success"
+            style={{ marginTop: "1rem", width: "100%" }}
+          >
+            {esEdicion ? "Guardar Cambios" : "Registrar Usuario"}
           </button>
         </div>
-        
       </form>
     </section>
   );

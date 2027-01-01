@@ -1,11 +1,12 @@
 import { useState } from "react";
 
-export default function PasswordInput({ register, name, error, placeholder }) {
+export default function PasswordInput({ id, register, name, error, placeholder }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="password-wrapper">
       <input
+        id={id}
         type={showPassword ? "text" : "password"}
         {...register(name)}
         placeholder={placeholder}
@@ -16,6 +17,7 @@ export default function PasswordInput({ register, name, error, placeholder }) {
       <button
         type="button"
         className="password-toggle-btn"
+        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
         onClick={() => setShowPassword(!showPassword)}
         tabIndex={-1}
       >

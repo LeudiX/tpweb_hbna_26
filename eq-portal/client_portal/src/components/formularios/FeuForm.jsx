@@ -5,8 +5,17 @@ import { z } from "zod";
 const schema = z.object({
   nombre: z.string().min(3, "Nombre obligatorio"),
   apellidos: z.string().min(3, "Apellidos obligatorios"),
-  ano_escolar: z.string().regex(/^\d+$/, "Debe ser un número"),
-  edad: z.string().regex(/^\d+$/, "Debe ser un número"),
+  ano_escolar: z
+    .string()
+    .regex(/^\d+$/, "Debe ser un número")
+    .refine((val) => parseInt(val, 10) === 4, "El año escolar debe ser 4"),
+  edad: z
+    .string()
+    .regex(/^\d+$/, "Debe ser un número")
+    .refine((val) => {
+      const n = parseInt(val, 10);
+      return n >= 0 && n <= 30;
+    }, "La edad debe estar entre 0 y 30"),
   cargo: z.string().min(3, "Cargo obligatorio"),
   biografia: z.string().min(10, "La biografía es obligatoria"),
 });

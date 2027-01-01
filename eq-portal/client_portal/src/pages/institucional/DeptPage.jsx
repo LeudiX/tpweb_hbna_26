@@ -12,7 +12,8 @@ export default function DepartamentosPage() {
     const cargar = async () => {
       try {
         const res = await obtenerDepartamentos();
-        setDepartamentos(res);
+        // El servicio devuelve { departamentos, haySiguiente, hayAnterior }.
+        setDepartamentos(res.departamentos || res);
       } catch (error) {
         console.error("Error al cargar departamentos:", error);
       } finally {

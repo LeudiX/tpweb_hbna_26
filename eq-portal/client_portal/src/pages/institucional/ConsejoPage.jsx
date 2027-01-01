@@ -18,7 +18,9 @@ export default function ConsejoPage() {
   const [miembros, setMiembros] = useState([]);
 
   useEffect(() => {
-    obtenerConsejo().then(res => setMiembros(res)).catch(console.error);
+    obtenerConsejo()
+      .then(res => setMiembros(res.consejo || res))
+      .catch(console.error);
   }, []);
 
   return (

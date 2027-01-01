@@ -78,6 +78,7 @@ class EventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evento
         fields = ['id', 'titulo', 'fecha_evento', 'objetivo', 'lugar', 'encargado', 'encargado_detalle']
+        read_only_fields = ['id', 'encargado']
 
         extra_kwargs = {
             'encargado': {'read_only': True},

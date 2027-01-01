@@ -12,7 +12,8 @@ export default function CentrosPage() {
     const cargar = async () => {
       try {
         const res = await obtenerCentros();
-        setCentros(res);
+        // El servicio devuelve { centros, haySiguiente, hayAnterior }.
+        setCentros(res.centros || res);
       } catch (error) {
         console.error("Error al cargar centros:", error);
       } finally {
